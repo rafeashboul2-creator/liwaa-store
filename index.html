@@ -413,6 +413,210 @@
       border-color: var(--primary);
       color: var(--primary);
     }
+
+    .admin-filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .admin-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0 10px;
+      height: 42px;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+    .admin-search-wrap:focus-within { border-color: var(--primary); }
+    .admin-search-wrap input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      height: 100%;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .admin-filter-select {
+      height: 42px;
+      max-width: 132px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      outline: none;
+      flex-shrink: 0;
+    }
+    .admin-count-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: auto;
+    }
+
+    .dup-warn-banner {
+      display: none;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .dup-badge {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    .admin-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .admin-cat-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 6px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.15s var(--ease), border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+      cursor: pointer;
+    }
+    .admin-cat-card.is-moving {
+      border-color: var(--accent-red);
+      background: var(--danger-bg);
+      transform: scale(0.97);
+    }
+    .admin-cat-card.is-target-hint {
+      border-style: dashed;
+      border-color: var(--primary);
+    }
+    .admin-cat-card .cat-cnt {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+    }
+    .admin-cat-card .cat-dup-pill {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      font-size: 0.6rem;
+      font-weight: 900;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+    .admin-cat-card .admin-cat-svg svg {
+      width: 30px;
+      height: 30px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 1.8;
+      margin-top: 8px;
+    }
+    .admin-cat-card .admin-cat-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 5px 0 7px 0;
+      line-height: 1.25;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-cat-card-btns {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+      justify-content: center;
+    }
+    .admin-cat-mini-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-cat-mini-btn.edit { color: var(--primary); }
+    .admin-cat-mini-btn.del { color: var(--accent-red); }
+    .reorder-helper-bar {
+      display: none;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .reorder-helper-bar.show { display: block; }
+    .reorder-helper-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .reorder-helper-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .reorder-mini-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex: 1;
+      white-space: nowrap;
+    }
+    .reorder-mini-btn.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    body.dark-mode .reorder-mini-btn.primary { color: #0f172a; }
   </style>
 </head>
 <body>
@@ -489,7 +693,7 @@
       <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span id="hoursCardDisplay">أوقات الدوام: يومياً من 9:00 صباحاً حتى 10:00 مساءً</span>
     </div>
-    <p>© <span id="footerStoreName"></span> • الإصدار <span class="num" id="footerVersion">1.0.1</span></p>
+    <p>© <span id="footerStoreName"></span> • الإصدار <span class="num" id="footerVersion">1.1.0</span></p>
     <div>
       <a href="#" target="_blank" rel="noopener noreferrer" id="mapsLink" class="maps-btn-footer">
         <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -601,10 +805,23 @@
                 <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                 <span>أرشفة الكل</span>
               </button>
+              <button type="button" id="btnPurgeArchivedOrders" class="btn-danger" style="display:none; height:36px; padding:0 12px; font-size:0.75rem; white-space:nowrap; flex-shrink:0;" onclick="App.admin.purgeAllArchivedOrders()">
+                <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                <span>حذف المؤرشف نهائياً</span>
+              </button>
             </div>
             <div class="order-filter-bar">
               <button type="button" id="btnOrdersActive" class="order-filter-pill active" onclick="App.admin.setOrderViewMode('active')">الطلبات النشطة</button>
               <button type="button" id="btnOrdersArchived" class="order-filter-pill" onclick="App.admin.setOrderViewMode('archived')">الطلبات المؤرشفة</button>
+            </div>
+            <div class="admin-filter-row">
+              <div class="admin-search-wrap">
+                <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="admOrderSearch" placeholder="ابحث بالاسم، الهاتف، رقم الطلب، أو الجهاز..." oninput="App.admin.handleAdminOrderSearch(this.value)">
+                <button type="button" id="admOrderSearchClear" class="search-clear-btn" onclick="App.admin.clearAdminOrderSearch()" aria-label="مسح البحث">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
             </div>
             <div id="adminOrdersList"></div>
           </div>
@@ -616,12 +833,13 @@
             <h4 id="prodFormTitle">إضافة أو تعديل جهاز</h4>
             <div class="form-group-sm">
               <label>اسم الجهاز</label>
-              <input type="text" id="admProdName" placeholder="مثلاً: مكيف سامكس 1.5 طن انفرتر">
+              <input type="text" id="admProdName" placeholder="مثلاً: مكيف سامكس 1.5 طن انفرتر" oninput="App.admin.autoDetectProductCategory()">
               <div id="errProdName" class="inline-err"></div>
             </div>
             <div class="form-group-sm">
               <label>القسم</label>
-              <select id="admProdCatSelect"></select>
+              <select id="admProdCatSelect" onchange="App.admin.markProdCatManual()"></select>
+              <div id="prodAutoCatHint" class="field-hint" style="color:var(--success); display:none;"></div>
             </div>
             <div class="form-group-sm">
               <label>الماركة / الشركة</label>
@@ -683,7 +901,22 @@
             </div>
           </div>
           <div class="admin-card-section">
-            <h4>الأجهزة الحالية بالمحل</h4>
+            <h4 style="justify-content:space-between;">
+              <span>الأجهزة الحالية بالمحل</span>
+              <span id="admProdCountBadge" class="admin-count-badge num">0</span>
+            </h4>
+            <div class="admin-filter-row">
+              <div class="admin-search-wrap">
+                <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="admProdSearch" placeholder="ابحث بالاسم أو الماركة..." oninput="App.admin.handleAdminProdSearch(this.value)">
+                <button type="button" id="admProdSearchClear" class="search-clear-btn" onclick="App.admin.clearAdminProdFilter()" aria-label="مسح البحث">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <select id="admProdCatFilter" class="admin-filter-select" onchange="App.admin.handleAdminProdCatFilter(this.value)" aria-label="تصفية حسب القسم">
+                <option value="">كل الأقسام</option>
+              </select>
+            </div>
             <div id="adminProdList"></div>
           </div>
         </div>
@@ -710,8 +943,21 @@
             </div>
           </div>
           <div class="admin-card-section">
-            <h4>الأقسام المفعلة حالياً</h4>
-            <div id="adminCatList"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <h4 style="margin:0;">الأقسام المفعلة حالياً</h4>
+              <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">اضغط مطوّلاً للنقل والترتيب</span>
+            </div>
+            <div id="catDupBanner" class="dup-warn-banner"></div>
+            <div id="catReorderBar" class="reorder-helper-bar">
+              <div id="catReorderTitle" class="reorder-helper-title"></div>
+              <div class="reorder-helper-actions">
+                <button type="button" class="reorder-mini-btn primary" onclick="App.admin.moveSelectedCat('top')">أول قسم</button>
+                <button type="button" class="reorder-mini-btn" onclick="App.admin.moveSelectedCat('prev')">تقديم ▲</button>
+                <button type="button" class="reorder-mini-btn" onclick="App.admin.moveSelectedCat('next')">تأخير ▼</button>
+                <button type="button" class="reorder-mini-btn" onclick="App.admin.cancelCatReorder()">تم</button>
+              </div>
+            </div>
+            <div id="adminCatList" class="admin-cat-grid"></div>
           </div>
         </div>
 
@@ -988,7 +1234,7 @@
        ========================================================================= */
     const SchemaModule = (() => {
       const APP_ID = 'liwaa-store';
-      const APP_VERSION = '1.0.1';
+      const APP_VERSION = '1.1.0';
       const SCHEMA_VERSION = 1;
       const PAGE_SIZE = 24;
 
@@ -1450,6 +1696,15 @@
         } catch (err) { SecurityModule.logEvent('orders', `upsert: ${err.message}`); return false; }
       }
 
+      async function adminHardDeleteOrders(orderIds) {
+        if (!supabaseClient || !navigator.onLine || !isAdminAuthenticated() || !Array.isArray(orderIds) || orderIds.length === 0) return false;
+        try {
+          const res = await withTimeout(supabaseClient.from('store_orders').delete().in('id', orderIds));
+          if (res.error) { SecurityModule.logEvent('orders', `hardDelete: ${res.error.message}`); return false; }
+          return true;
+        } catch (err) { SecurityModule.logEvent('orders', `hardDelete: ${err.message}`); return false; }
+      }
+
       function mergeRecords(key, localVal, remoteVal) {
         if (key === 'liwaa_settings') {
           if (!localVal) return remoteVal;
@@ -1626,7 +1881,7 @@
       return {
         LOCAL_PREF_KEYS, requestPersistence, refreshSession, isAdminAuthenticated, getAdminEmail,
         signInAdmin, signOutAdmin, getLocalPref, setLocalPref, clearLocalIDB,
-        getCollection, saveCollection, insertPublicOrder, syncAll, mergeRecords, compressImage,
+        getCollection, saveCollection, insertPublicOrder, adminHardDeleteOrders, syncAll, mergeRecords, compressImage,
         getStorageEstimate, buildBackupEnvelope, parseAndValidateBackup
       };
     })();
@@ -1761,7 +2016,141 @@
         return 'oven';
       }
 
-      return { calculateDiscountPercent, computeCartSummary, filterAndSortProducts, validateProductInput, validateCategoryInput, validateBannerInput, buildWhatsAppOrderMessage, detectCategoryIconKey };
+      function filterAdminProducts(activeProducts, { searchQuery, categoryId }) {
+        let list = activeProducts;
+        if (categoryId) list = list.filter(p => p.categoryId === categoryId);
+        const normQ = SchemaModule.normalizeArabicSearch(searchQuery || '');
+        if (normQ) {
+          list = list.filter(p =>
+            SchemaModule.normalizeArabicSearch(p.name).includes(normQ) ||
+            SchemaModule.normalizeArabicSearch(p.brand).includes(normQ) ||
+            SchemaModule.normalizeArabicSearch(p.shortSpecs).includes(normQ)
+          );
+        }
+        return list;
+      }
+
+      
+      const ICON_FALLBACK_FAMILY = {
+        gasheater: 'heater',
+        carpetwasher: 'vacuum',
+        dryer: 'washers',
+        steamer: 'iron',
+        straightener: 'hairdryer',
+        filterparts: 'waterfilter',
+        powerstrip: 'socket',
+        ledsolar: 'bulb'
+      };
+
+      function detectProductCategory(rawProductName, activeCategories) {
+        const normName = SchemaModule.normalizeArabicSearch(rawProductName || '');
+        if (normName.length < 2 || !Array.isArray(activeCategories) || activeCategories.length === 0) return null;
+
+        // 1) Direct match against user's actual category names (best for custom categories like قطع غيار صوبات)
+        let bestDirect = null;
+        let bestScore = 0;
+        for (const cat of activeCategories) {
+          const normCat = SchemaModule.normalizeArabicSearch(cat.name);
+          if (!normCat) continue;
+          if (normName.includes(normCat) && normCat.length > bestScore) {
+            bestDirect = cat;
+            bestScore = normCat.length;
+          }
+        }
+        if (bestDirect) return { categoryId: bestDirect.id, categoryName: bestDirect.name };
+
+        // 2) Match via 57-icon Arabic keyword engine (ignore generic default 'oven' unless explicitly typed)
+        const detectedIcon = detectCategoryIconKey(normName);
+        if (detectedIcon === 'oven' && !normName.includes('فرن') && !normName.includes('افران')) return null;
+
+        const exactCat = activeCategories.find(c => c.iconKey === detectedIcon);
+        if (exactCat) return { categoryId: exactCat.id, categoryName: exactCat.name };
+
+        const fallbackIcon = ICON_FALLBACK_FAMILY[detectedIcon];
+        if (fallbackIcon) {
+          const fbCat = activeCategories.find(c => c.iconKey === fallbackIcon);
+          if (fbCat) return { categoryId: fbCat.id, categoryName: fbCat.name };
+        }
+        return null;
+      }
+
+      
+      function filterOrders(ordersList, searchQuery) {
+        const normQ = SchemaModule.normalizeArabicSearch(searchQuery || '');
+        if (!normQ) return ordersList;
+        return ordersList.filter(o => {
+          if (SchemaModule.normalizeArabicSearch(o.customerName).includes(normQ)) return true;
+          if (SchemaModule.normalizeArabicSearch(o.customerPhone).includes(normQ)) return true;
+          if (SchemaModule.normalizeArabicSearch(o.customerAddress).includes(normQ)) return true;
+          if (SchemaModule.normalizeArabicSearch(o.orderCode).includes(normQ)) return true;
+          if (Array.isArray(o.items) && o.items.some(it => SchemaModule.normalizeArabicSearch(it.productNameSnapshot).includes(normQ))) return true;
+          return false;
+        });
+      }
+
+      
+      function normalizeCategoryKey(name) {
+        let s = SchemaModule.normalizeArabicSearch(name || '');
+        if (s.startsWith('ال') && s.length > 3) s = s.slice(2);
+        return s;
+      }
+
+      function findMatchingCategory(rawName, activeCategories, excludeId = null) {
+        const key = normalizeCategoryKey(rawName);
+        if (!key) return null;
+        return activeCategories.find(c => c.id !== excludeId && normalizeCategoryKey(c.name) === key) || null;
+      }
+
+      function findDuplicateCategoryIds(activeCategories) {
+        const groups = new Map();
+        for (const c of activeCategories) {
+          const k = normalizeCategoryKey(c.name);
+          if (!k) continue;
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(c.id);
+        }
+        const dupIds = new Set();
+        for (const ids of groups.values()) {
+          if (ids.length > 1) ids.forEach(id => dupIds.add(id));
+        }
+        return dupIds;
+      }
+
+      
+      function reorderCategoryIds(activeCats, fromId, toId) {
+        const ids = activeCats.map(c => c.id);
+        const fromIdx = ids.indexOf(fromId);
+        const toIdx = ids.indexOf(toId);
+        if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return ids;
+        const next = [...ids];
+        const [moved] = next.splice(fromIdx, 1);
+        next.splice(toIdx, 0, moved);
+        return next;
+      }
+
+      function moveCategoryIdByStep(activeCats, catId, step) {
+        const ids = activeCats.map(c => c.id);
+        const idx = ids.indexOf(catId);
+        if (idx === -1) return ids;
+        const next = [...ids];
+        if (step === 'top') {
+          if (idx === 0) return ids;
+          const [moved] = next.splice(idx, 1);
+          next.unshift(moved);
+          return next;
+        }
+        if (step === 'prev' && idx > 0) {
+          [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+          return next;
+        }
+        if (step === 'next' && idx < next.length - 1) {
+          [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+          return next;
+        }
+        return ids;
+      }
+
+      return { calculateDiscountPercent, computeCartSummary, filterAndSortProducts, filterAdminProducts, filterOrders, detectProductCategory, findMatchingCategory, findDuplicateCategoryIds, reorderCategoryIds, moveCategoryIdByStep, validateProductInput, validateCategoryInput, validateBannerInput, buildWhatsAppOrderMessage, detectCategoryIconKey };
     })();
 
     const Store = (() => {
@@ -1961,12 +2350,24 @@
         async saveCategory(input, editingCategoryId = null) {
           const check = DomainLogic.validateCategoryInput(input);
           if (!check.ok) return { ok: false, error: check.error };
+          const dup = DomainLogic.findMatchingCategory(check.data.name, selectors.getActiveCategories(), editingCategoryId);
+          if (dup) return { ok: false, error: `يوجد قسم بنفس الاسم بالفعل: "${dup.name}"` };
           const ts = SchemaModule.nowISO();
           return runOptimistic('saveCategory', 'categories', 'liwaa_categories',
             (list) => editingCategoryId
               ? list.map(c => c.id === editingCategoryId ? { ...c, ...check.data, updatedAt: ts } : c)
               : [...list, { id: SchemaModule.generateId('cat'), ...check.data, sortOrder: list.length, createdAt: ts, updatedAt: ts, deletedAt: null }],
             editingCategoryId ? 'تم تعديل القسم بنجاح' : 'تمت إضافة القسم بنجاح');
+        },
+        async reorderCategories(orderedActiveIds) {
+          if (!Array.isArray(orderedActiveIds) || orderedActiveIds.length === 0) return { ok: false };
+          const orderMap = new Map(orderedActiveIds.map((id, idx) => [id, idx]));
+          const ts = SchemaModule.nowISO();
+          return runOptimistic(
+            'reorderCategories', 'categories', 'liwaa_categories',
+            (list) => list.map(c => orderMap.has(c.id) ? { ...c, sortOrder: orderMap.get(c.id), updatedAt: ts } : c),
+            'تم تحديث ترتيب الأقسام وحفظه للمتجر'
+          );
         },
         async archiveCategory(catId) {
           const count = selectors.getProductCountByCategory(catId);
@@ -2014,6 +2415,41 @@
           return runOptimistic(`restoreOrd_${orderId}`, 'orders', 'liwaa_orders',
             (list) => list.map(o => o.id === orderId ? { ...o, deletedAt: null, updatedAt: ts } : o),
             'تمت استعادة الطلب إلى القائمة النشطة');
+        },
+        async permanentlyDeleteOrder(orderId) {
+          if (inFlightLocks.has(`hardDel_${orderId}`)) return { ok: false };
+          inFlightLocks.add(`hardDel_${orderId}`);
+          try {
+            const cloudOk = await RepositoryModule.adminHardDeleteOrders([orderId]);
+            if (!cloudOk && navigator.onLine) {
+              emit('toast:show', { message: 'تعذر الحذف النهائي من السحابة — تأكد من تسجيل الدخول والاتصال', isError: true });
+              return { ok: false };
+            }
+            storeState.domain.orders = storeState.domain.orders.filter(o => o.id !== orderId);
+            await RepositoryModule.saveCollection('liwaa_orders', storeState.domain.orders);
+            emit('domain:changed', { slice: 'orders' });
+            emit('toast:show', { message: 'تم حذف الطلب نهائياً', canUndo: false });
+            return { ok: true };
+          } finally { inFlightLocks.delete(`hardDel_${orderId}`); }
+        },
+        async purgeAllArchivedOrders() {
+          if (inFlightLocks.has('purgeArchived')) return { ok: false };
+          const archivedIds = storeState.domain.orders.filter(o => Boolean(o.deletedAt)).map(o => o.id);
+          if (archivedIds.length === 0) return { ok: false };
+          inFlightLocks.add('purgeArchived');
+          try {
+            const cloudOk = await RepositoryModule.adminHardDeleteOrders(archivedIds);
+            if (!cloudOk && navigator.onLine) {
+              emit('toast:show', { message: 'تعذر حذف المؤرشف من السحابة — تأكد من تسجيل الدخول والاتصال', isError: true });
+              return { ok: false };
+            }
+            const idSet = new Set(archivedIds);
+            storeState.domain.orders = storeState.domain.orders.filter(o => !idSet.has(o.id));
+            await RepositoryModule.saveCollection('liwaa_orders', storeState.domain.orders);
+            emit('domain:changed', { slice: 'orders' });
+            emit('toast:show', { message: `تم حذف ${archivedIds.length} طلب مؤرشف نهائياً`, canUndo: false });
+            return { ok: true };
+          } finally { inFlightLocks.delete('purgeArchived'); }
         },
         async archiveAllOrders() {
           const ts = SchemaModule.nowISO();
@@ -2421,7 +2857,7 @@
        ADMIN UI CONTROLLER (Supabase Auth + RLS)
        ========================================================================= */
     const AdminUI = (() => {
-      let editingProductId = null, editingCategoryId = null, currentEditingImage = null, orderViewMode = 'active';
+      let editingProductId = null, editingCategoryId = null, currentEditingImage = null, orderViewMode = 'active', admProdSearchQ = '', admProdCatFilterId = '', admProdSearchTimer = null, prodCatManuallyChosen = false, admOrderSearchQ = '', admOrderSearchTimer = null, movingCatId = null, longPressTimer = null, suppressNextCatClick = false;
 
       function isAdminOpen() { const m = document.getElementById('adminModal'); return m && m.style.display === 'flex'; }
       function setInlineError(elId, msg) { const el = document.getElementById(elId); if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; } }
@@ -2432,10 +2868,44 @@
           if (btn.dataset.action === 'edit-prod') startEditProduct(btn.dataset.id);
           else if (btn.dataset.action === 'del-prod') archiveProduct(btn.dataset.id);
         });
-        document.getElementById('adminCatList').addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-action]'); if (!btn) return;
-          if (btn.dataset.action === 'edit-cat') startEditCategory(btn.dataset.id);
-          else if (btn.dataset.action === 'del-cat') archiveCategory(btn.dataset.id);
+        const catBox = document.getElementById('adminCatList');
+        const cancelLongPress = () => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } };
+        catBox.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button[data-action]')) return;
+          const card = e.target.closest('.admin-cat-card[data-cat-id]');
+          if (!card) return;
+          cancelLongPress();
+          const cid = card.dataset.catId;
+          longPressTimer = setTimeout(() => {
+            longPressTimer = null;
+            suppressNextCatClick = true;
+            movingCatId = cid;
+            if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+            renderCatList();
+          }, 420);
+        });
+        catBox.addEventListener('pointermove', cancelLongPress, { passive: true });
+        catBox.addEventListener('pointerup', cancelLongPress);
+        catBox.addEventListener('pointercancel', cancelLongPress);
+        catBox.addEventListener('contextmenu', (e) => { if (e.target.closest('.admin-cat-card')) e.preventDefault(); });
+        catBox.addEventListener('click', async (e) => {
+          if (suppressNextCatClick) { suppressNextCatClick = false; return; }
+          const btn = e.target.closest('button[data-action]');
+          if (btn) {
+            cancelCatReorder();
+            if (btn.dataset.action === 'edit-cat') startEditCategory(btn.dataset.id);
+            else if (btn.dataset.action === 'del-cat') archiveCategory(btn.dataset.id);
+            return;
+          }
+          const card = e.target.closest('.admin-cat-card[data-cat-id]');
+          if (!card) return;
+          const targetId = card.dataset.catId;
+          if (movingCatId) {
+            if (movingCatId === targetId) { cancelCatReorder(); return; }
+            const orderedIds = DomainLogic.reorderCategoryIds(Store.selectors.getActiveCategories(), movingCatId, targetId);
+            movingCatId = null;
+            await Store.actions.reorderCategories(orderedIds);
+          }
         });
         document.getElementById('adminBannerList').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-action="del-ban"]');
@@ -2447,6 +2917,7 @@
           if (!btn) return;
           if (btn.dataset.action === 'del-ord') archiveOrder(btn.dataset.id);
           else if (btn.dataset.action === 'restore-ord') Store.actions.restoreOrder(btn.dataset.id);
+          else if (btn.dataset.action === 'hard-del-ord') hardDeleteOrder(btn.dataset.id);
         });
         ordersEl.addEventListener('change', (e) => { const sel = e.target.closest('select[data-order-status]'); if (sel) Store.actions.updateOrderStatus(sel.dataset.id, sel.value); });
       }
@@ -2556,23 +3027,62 @@
         orderViewMode = mode === 'archived' ? 'archived' : 'active';
         document.getElementById('btnOrdersActive').classList.toggle('active', orderViewMode === 'active');
         document.getElementById('btnOrdersArchived').classList.toggle('active', orderViewMode === 'archived');
-        document.getElementById('btnArchiveAllOrders').style.display = orderViewMode === 'active' ? 'inline-flex' : 'none';
         renderOrdersList();
+      }
+
+      function handleAdminOrderSearch(val) {
+        clearTimeout(admOrderSearchTimer);
+        const clr = document.getElementById('admOrderSearchClear');
+        if (clr) clr.style.display = val.trim() ? 'inline-flex' : 'none';
+        admOrderSearchTimer = setTimeout(() => {
+          admOrderSearchQ = String(val || '').trim();
+          renderOrdersList();
+        }, 150);
+      }
+
+      function clearAdminOrderSearch() {
+        admOrderSearchQ = '';
+        const inp = document.getElementById('admOrderSearch'); if (inp) inp.value = '';
+        const clr = document.getElementById('admOrderSearchClear'); if (clr) clr.style.display = 'none';
+        renderOrdersList();
+      }
+
+      async function hardDeleteOrder(orderId) {
+        if (await App.confirmDialog('حذف نهائي للطلب', 'سيتم مسح هذا الطلب نهائياً من السحابة ولا يمكن استعادته. هل أنت متأكد؟')) {
+          await Store.actions.permanentlyDeleteOrder(orderId);
+        }
+      }
+
+      async function purgeAllArchivedOrders() {
+        const count = Store.selectors.getArchivedOrders().length;
+        if (count === 0) return;
+        if (await App.confirmDialog('حذف جميع المؤرشف نهائياً', `سيتم مسح ${count} طلب مؤرشف نهائياً من قاعدة البيانات ولا يمكن التراجع. هل تريد المتابعة؟`)) {
+          await Store.actions.purgeAllArchivedOrders();
+        }
       }
 
       function renderOrdersList() {
         const box = document.getElementById('adminOrdersList');
-        const activeCount = Store.selectors.getActiveOrders().length;
-        const archivedCount = Store.selectors.getArchivedOrders().length;
+        const activeOrders = Store.selectors.getActiveOrders();
+        const archivedOrders = Store.selectors.getArchivedOrders();
         const btnAct = document.getElementById('btnOrdersActive');
         const btnArch = document.getElementById('btnOrdersArchived');
-        if (btnAct) btnAct.textContent = `الطلبات النشطة (${activeCount})`;
-        if (btnArch) btnArch.textContent = `المؤرشفة (${archivedCount})`;
+        const btnArchiveAll = document.getElementById('btnArchiveAllOrders');
+        const btnPurge = document.getElementById('btnPurgeArchivedOrders');
+        if (btnAct) btnAct.textContent = `الطلبات النشطة (${activeOrders.length})`;
+        if (btnArch) btnArch.textContent = `المؤرشفة (${archivedOrders.length})`;
+        if (btnArchiveAll) btnArchiveAll.style.display = (orderViewMode === 'active' && activeOrders.length > 0) ? 'inline-flex' : 'none';
+        if (btnPurge) btnPurge.style.display = (orderViewMode === 'archived' && archivedOrders.length > 0) ? 'inline-flex' : 'none';
 
-        const ordersList = orderViewMode === 'archived' ? Store.selectors.getArchivedOrders() : Store.selectors.getActiveOrders();
+        const baseList = orderViewMode === 'archived' ? archivedOrders : activeOrders;
+        const ordersList = DomainLogic.filterOrders(baseList, admOrderSearchQ);
         box.innerHTML = '';
-        if (ordersList.length === 0) {
+        if (baseList.length === 0) {
           box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px; font-weight:700; font-size:0.84rem;">${orderViewMode === 'archived' ? 'لا توجد طلبات مؤرشفة' : 'لا توجد طلبات نشطة حالياً'}</div>`;
+          return;
+        }
+        if (ordersList.length === 0) {
+          box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:18px 8px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:8px;"><span>لا توجد طلبات مطابقة للبحث</span><button type="button" class="btn-neutral" style="height:36px; font-size:0.78rem;" onclick="App.admin.clearAdminOrderSearch()">مسح البحث</button></div>`;
           return;
         }
         const frag = document.createDocumentFragment();
@@ -2582,7 +3092,8 @@
           const safeId = SchemaModule.escapeHTML(order.id);
           const safePhoneHref = SecurityModule.sanitizeUrl(`tel:${order.customerPhone}`) || '#';
           const actionsHtml = orderViewMode === 'archived'
-            ? `<button type="button" class="btn-primary" style="height:36px; padding:0 12px; font-size:0.76rem;" data-action="restore-ord" data-id="${safeId}">استعادة</button>`
+            ? `<button type="button" class="btn-primary" style="height:36px; padding:0 12px; font-size:0.76rem;" data-action="restore-ord" data-id="${safeId}">استعادة</button>
+               <button type="button" class="crud-icon-btn del" data-action="hard-del-ord" data-id="${safeId}" title="حذف نهائي">${SchemaModule.UI_ICONS.trash}</button>`
             : `<select data-order-status="1" data-id="${safeId}" style="height:36px; padding:0 8px; border-radius:8px; font-size:0.76rem; font-weight:800; background:var(--surface); color:var(--text-main); border:1px solid var(--border-color);">
                  ${Object.entries(SchemaModule.ORDER_STATUS_LABELS).map(([k, lbl]) => `<option value="${k}" ${order.status === k ? 'selected' : ''}>${lbl}</option>`).join('')}
                </select>
@@ -2626,7 +3137,13 @@
         });
         updateIconPreview();
       }
-      function autoDetectCatIcon() { document.getElementById('admCatIconKey').value = DomainLogic.detectCategoryIconKey(document.getElementById('admNewCatName').value); updateIconPreview(); }
+      function autoDetectCatIcon() {
+        const val = document.getElementById('admNewCatName').value;
+        document.getElementById('admCatIconKey').value = DomainLogic.detectCategoryIconKey(val);
+        updateIconPreview();
+        const dup = DomainLogic.findMatchingCategory(val, Store.selectors.getActiveCategories(), editingCategoryId);
+        setInlineError('errCatName', dup ? `تنبيه: هذا القسم موجود مسبقاً باسم "${dup.name}"` : '');
+      }
       function updateIconPreview() { document.getElementById('iconPreviewBox').innerHTML = SchemaModule.SVG_LIBRARY[document.getElementById('admCatIconKey').value] || SchemaModule.SVG_LIBRARY.oven; }
 
       async function saveCategory() {
@@ -2648,14 +3165,65 @@
         document.getElementById('catFormTitle').textContent = 'إضافة أو تعديل قسم'; document.getElementById('btnSaveCategory').textContent = 'حفظ القسم';
         document.getElementById('btnCancelCategory').style.display = 'none';
       }
+      function cancelCatReorder() {
+        movingCatId = null;
+        renderCatList();
+      }
+
+      async function moveSelectedCat(step) {
+        if (!movingCatId) return;
+        const cats = Store.selectors.getActiveCategories();
+        const orderedIds = DomainLogic.moveCategoryIdByStep(cats, movingCatId, step);
+        await Store.actions.reorderCategories(orderedIds);
+      }
+
       function renderCatList() {
         const box = document.getElementById('adminCatList'); box.innerHTML = '';
+        const cats = Store.selectors.getActiveCategories();
+        const dupIds = DomainLogic.findDuplicateCategoryIds(cats);
+        const dupBanner = document.getElementById('catDupBanner');
+        if (dupBanner) {
+          if (dupIds.size > 0) {
+            dupBanner.textContent = `تنبيه: تم اكتشاف ${dupIds.size} أقسام مكررة أو متشابهة — مميزة بشارة "مكرر" أدناه.`;
+            dupBanner.style.display = 'block';
+          } else {
+            dupBanner.style.display = 'none';
+          }
+        }
+
+        const reorderBar = document.getElementById('catReorderBar');
+        const reorderTitle = document.getElementById('catReorderTitle');
+        const movingCat = movingCatId ? cats.find(c => c.id === movingCatId) : null;
+        if (!movingCat) movingCatId = null;
+        if (reorderBar && reorderTitle) {
+          if (movingCat) {
+            reorderTitle.textContent = `نقل قسم "${movingCat.name}" — اضغط على أي قسم آخر لنقله لمكانه، أو استخدم الأزرار:`;
+            reorderBar.classList.add('show');
+          } else {
+            reorderBar.classList.remove('show');
+          }
+        }
+
         const frag = document.createDocumentFragment();
-        Store.selectors.getActiveCategories().forEach(cat => {
+        cats.forEach(cat => {
           const safeId = SchemaModule.escapeHTML(cat.id);
-          const row = document.createElement('div'); row.className = 'item-crud-row';
-          row.innerHTML = `<span>${SchemaModule.escapeHTML(cat.name)} <small class="num" style="color:var(--text-muted);">(${Store.selectors.getProductCountByCategory(cat.id)})</small></span><div class="crud-actions"><button type="button" class="crud-icon-btn edit" data-action="edit-cat" data-id="${safeId}" title="تعديل">${SchemaModule.UI_ICONS.edit}</button><button type="button" class="crud-icon-btn del" data-action="del-cat" data-id="${safeId}" title="حذف">${SchemaModule.UI_ICONS.trash}</button></div>`;
-          frag.appendChild(row);
+          const svgCode = SchemaModule.SVG_LIBRARY[cat.iconKey] || SchemaModule.SVG_LIBRARY.oven;
+          const cnt = Store.selectors.getProductCountByCategory(cat.id);
+          const isMoving = movingCatId === cat.id;
+          const isTargetHint = Boolean(movingCatId && !isMoving);
+          const card = document.createElement('div');
+          card.className = `admin-cat-card${isMoving ? ' is-moving' : ''}${isTargetHint ? ' is-target-hint' : ''}`;
+          card.dataset.catId = cat.id;
+          card.innerHTML = `
+            <span class="cat-cnt num">${cnt}</span>
+            ${dupIds.has(cat.id) ? '<span class="cat-dup-pill">مكرر</span>' : ''}
+            <div class="admin-cat-svg">${svgCode}</div>
+            <div class="admin-cat-name">${SchemaModule.escapeHTML(cat.name)}</div>
+            <div class="admin-cat-card-btns">
+              <button type="button" class="admin-cat-mini-btn edit" data-action="edit-cat" data-id="${safeId}" title="تعديل">${SchemaModule.UI_ICONS.edit}</button>
+              <button type="button" class="admin-cat-mini-btn del" data-action="del-cat" data-id="${safeId}" title="حذف">${SchemaModule.UI_ICONS.trash}</button>
+            </div>`;
+          frag.appendChild(card);
         });
         box.appendChild(frag);
       }
@@ -2665,9 +3233,49 @@
         if (await App.confirmDialog('أرشفة القسم', 'هل أنت متأكد من أرشفة هذا القسم؟')) await Store.actions.archiveCategory(catId);
       }
       function populateCatSelectForProducts() {
+        const cats = Store.selectors.getActiveCategories();
         const sel = document.getElementById('admProdCatSelect'); const prev = sel.value; sel.innerHTML = '';
-        Store.selectors.getActiveCategories().forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.textContent = c.name; sel.appendChild(opt); });
+        cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.textContent = c.name; sel.appendChild(opt); });
         if (prev) sel.value = prev;
+
+        const filtSel = document.getElementById('admProdCatFilter');
+        if (filtSel) {
+          const prevF = admProdCatFilterId;
+          filtSel.innerHTML = '<option value="">كل الأقسام</option>';
+          cats.forEach(c => {
+            const count = Store.selectors.getProductCountByCategory(c.id);
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = count > 0 ? `${c.name} (${count})` : c.name;
+            filtSel.appendChild(opt);
+          });
+          filtSel.value = cats.some(c => c.id === prevF) ? prevF : '';
+          admProdCatFilterId = filtSel.value;
+        }
+      }
+
+      function handleAdminProdSearch(val) {
+        clearTimeout(admProdSearchTimer);
+        const clearBtn = document.getElementById('admProdSearchClear');
+        if (clearBtn) clearBtn.style.display = val.trim() ? 'inline-flex' : 'none';
+        admProdSearchTimer = setTimeout(() => {
+          admProdSearchQ = String(val || '').trim();
+          renderProdList();
+        }, 150);
+      }
+
+      function handleAdminProdCatFilter(catId) {
+        admProdCatFilterId = catId || '';
+        renderProdList();
+      }
+
+      function clearAdminProdFilter() {
+        admProdSearchQ = '';
+        admProdCatFilterId = '';
+        const inp = document.getElementById('admProdSearch'); if (inp) inp.value = '';
+        const clr = document.getElementById('admProdSearchClear'); if (clr) clr.style.display = 'none';
+        const sel = document.getElementById('admProdCatFilter'); if (sel) sel.value = '';
+        renderProdList();
       }
       async function handleSingleImageUpload(e) {
         const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -2691,9 +3299,28 @@
         if (!res.ok && res.error) return setInlineError(res.field === 'price' ? 'errProdPrice' : 'errProdName', res.error);
         resetProductForm();
       }
+      function markProdCatManual() {
+        prodCatManuallyChosen = true;
+        const hint = document.getElementById('prodAutoCatHint');
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+      }
+
+      function autoDetectProductCategory() {
+        if (editingProductId || prodCatManuallyChosen) return;
+        const raw = document.getElementById('admProdName').value;
+        const match = DomainLogic.detectProductCategory(raw, Store.selectors.getActiveCategories());
+        const hint = document.getElementById('prodAutoCatHint');
+        if (match) {
+          document.getElementById('admProdCatSelect').value = match.categoryId;
+          if (hint) { hint.textContent = `تم اختيار القسم تلقائياً: ${match.categoryName}`; hint.style.display = 'block'; }
+        } else if (hint) {
+          hint.textContent = ''; hint.style.display = 'none';
+        }
+      }
+
       function startEditProduct(productId) {
         const p = Store.selectors.getActiveProducts().find(item => item.id === productId); if (!p) return;
-        editingProductId = p.id;
+        editingProductId = p.id; prodCatManuallyChosen = true; const _h = document.getElementById('prodAutoCatHint'); if (_h) _h.style.display = 'none';
         document.getElementById('admProdName').value = p.name; document.getElementById('admProdCatSelect').value = p.categoryId;
         document.getElementById('admProdBrand').value = p.brand; document.getElementById('admProdStock').value = p.stockStatus;
         document.getElementById('admProdEnergy').value = p.energyLabel || '';
@@ -2705,7 +3332,7 @@
         document.getElementById('btnCancelProduct').style.display = 'inline-flex';
       }
       function resetProductForm() {
-        editingProductId = null; currentEditingImage = null;
+        editingProductId = null; currentEditingImage = null; prodCatManuallyChosen = false; const _h = document.getElementById('prodAutoCatHint'); if (_h) { _h.textContent = ''; _h.style.display = 'none'; }
         ['admProdName','admProdBrand','admProdOldPrice','admProdPrice','admProdSpecs','admProdFullSpecs','admProdImgFile'].forEach(id => { document.getElementById(id).value = ''; });
         document.getElementById('admProdStock').value = 'available'; document.getElementById('admProdEnergy').value = '';
         setInlineError('errProdName', ''); setInlineError('errProdPrice', ''); renderImagePreview();
@@ -2714,8 +3341,20 @@
       }
       function renderProdList() {
         const box = document.getElementById('adminProdList'); box.innerHTML = '';
-        const list = Store.selectors.getActiveProducts();
-        if (list.length === 0) { box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:14px; font-weight:700;">لا توجد أجهزة حالياً.</div>`; return; }
+        const allActive = Store.selectors.getActiveProducts();
+        const list = DomainLogic.filterAdminProducts(allActive, { searchQuery: admProdSearchQ, categoryId: admProdCatFilterId });
+        const badge = document.getElementById('admProdCountBadge');
+        if (badge) {
+          badge.textContent = (admProdSearchQ || admProdCatFilterId) ? `${list.length} من ${allActive.length}` : `${allActive.length}`;
+        }
+        if (allActive.length === 0) {
+          box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:14px; font-weight:700;">لا توجد أجهزة حالياً.</div>`;
+          return;
+        }
+        if (list.length === 0) {
+          box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:18px 8px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:8px;"><span>لا توجد أجهزة مطابقة للبحث</span><button type="button" class="btn-neutral" style="height:36px; font-size:0.78rem;" onclick="App.admin.clearAdminProdFilter()">مسح البحث والفلتر</button></div>`;
+          return;
+        }
         const frag = document.createDocumentFragment();
         list.forEach(p => {
           const safeId = SchemaModule.escapeHTML(p.id), priceStr = SchemaModule.filsToJodString(p.priceFils);
@@ -2764,8 +3403,8 @@
         isAdminOpen, bindDelegatedAdminEvents, attemptLogin, submitAuthLogin, logoutAdmin, loadValues, renderAllAdminLists,
         switchTab, exportBackup, importBackup, copyDiagnostics, clearDiagnostics,
         populateIconDropdown, autoDetectCatIcon, updateIconPreview,
-        saveCategory, resetCategoryForm, handleSingleImageUpload, deleteSingleImagePreview,
-        saveProduct, resetProductForm, addBanner, archiveAllOrders, setOrderViewMode, savePromoSettings, saveGeneralSettings
+        saveCategory, resetCategoryForm, moveSelectedCat, cancelCatReorder, handleSingleImageUpload, deleteSingleImagePreview,
+        saveProduct, resetProductForm, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual, addBanner, archiveAllOrders, purgeAllArchivedOrders, setOrderViewMode, handleAdminOrderSearch, clearAdminOrderSearch, savePromoSettings, saveGeneralSettings
       };
     })();
 
