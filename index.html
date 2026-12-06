@@ -617,6 +617,38 @@
       border-color: var(--primary);
     }
     body.dark-mode .reorder-mini-btn.primary { color: #0f172a; }
+
+    .offer-duration-badge {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      width: fit-content;
+    }
+    .quick-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .quick-chip-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .quick-chip-btn:active { transform: scale(0.96); }
+    .quick-chip-btn.clear-chip { color: var(--accent-red); border-color: var(--danger-bg); }
   </style>
 </head>
 <body>
@@ -693,7 +725,7 @@
       <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span id="hoursCardDisplay">أوقات الدوام: يومياً من 9:00 صباحاً حتى 10:00 مساءً</span>
     </div>
-    <p>© <span id="footerStoreName"></span> • الإصدار <span class="num" id="footerVersion">1.1.0</span></p>
+    <p>© <span id="footerStoreName"></span> • الإصدار <span class="num" id="footerVersion">1.2.0</span></p>
     <div>
       <a href="#" target="_blank" rel="noopener noreferrer" id="mapsLink" class="maps-btn-footer">
         <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -877,6 +909,17 @@
               </div>
             </div>
             <div id="errProdPrice" class="inline-err" style="margin-top:-6px; margin-bottom:10px;"></div>
+            <div class="form-group-sm">
+              <label>نص مدة العرض (اختياري — يبقى ثابتاً حتى تزيله)</label>
+              <input type="text" id="admProdOfferLabel" maxlength="60" placeholder="مثلاً: العرض لمدة أسبوع، ليوم واحد، حتى نفاد الكمية...">
+              <div class="quick-chips-row">
+                <button type="button" class="quick-chip-btn" onclick="App.admin.setOfferLabelPreset('العرض لمدة أسبوع')">لمدة أسبوع</button>
+                <button type="button" class="quick-chip-btn" onclick="App.admin.setOfferLabelPreset('العرض لمدة 3 أيام')">لمدة 3 أيام</button>
+                <button type="button" class="quick-chip-btn" onclick="App.admin.setOfferLabelPreset('عرض اليوم فقط')">ليوم واحد</button>
+                <button type="button" class="quick-chip-btn" onclick="App.admin.setOfferLabelPreset('حتى نفاد الكمية')">حتى نفاد الكمية</button>
+                <button type="button" class="quick-chip-btn clear-chip" onclick="App.admin.setOfferLabelPreset('')">مسح</button>
+              </div>
+            </div>
             <div class="form-group-sm">
               <label>المواصفات المختصرة (على الكرت)</label>
               <input type="text" id="admProdSpecs" placeholder="مثلاً: انفرتر موفر طاقة - كفالة 5 سنوات">
@@ -1234,7 +1277,7 @@
        ========================================================================= */
     const SchemaModule = (() => {
       const APP_ID = 'liwaa-store';
-      const APP_VERSION = '1.1.0';
+      const APP_VERSION = '1.2.0';
       const SCHEMA_VERSION = 1;
       const PAGE_SIZE = 24;
 
@@ -1249,6 +1292,7 @@
         trash: `<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
         expand: `<svg class="ui-ico" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`,
         zap: `<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        clock: `<svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
         inbox: `<svg class="ui-ico ui-ico-lg" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>`
       };
 
@@ -1443,6 +1487,7 @@
           fullSpecs: String(raw.fullSpecs || raw.fullSpecsAr || raw.shortSpecs || raw.specsAr || '').trim(),
           stockStatus: (raw.stockStatus || raw.stock) === 'out' ? 'out' : 'available',
           energyLabel: String(raw.energyLabel ?? raw.energy ?? '').trim(),
+          offerLabel: String(raw.offerLabel || '').trim(),
           imageUrl: rawImg ? (SecurityModule.sanitizeUrl(rawImg, true) || null) : null,
           createdAt: raw.createdAt || raw.updatedAt || nowISO(), updatedAt: raw.updatedAt || nowISO(), deletedAt: raw.deletedAt || null
         };
@@ -1926,10 +1971,26 @@
         } else if (categoryId) {
           list = list.filter(p => p.categoryId === categoryId);
         }
+        const hasOffer = (p) =>
+          (Number.isInteger(p.oldPriceFils) && p.oldPriceFils > p.priceFils) ||
+          Boolean(p.offerLabel && String(p.offerLabel).trim() !== '');
+        const getPriorityRank = (p) => {
+          if (p.stockStatus === 'out') return 2;
+          return hasOffer(p) ? 0 : 1;
+        };
         const sorted = [...list];
-        if (sortBy === 'low') sorted.sort((a, b) => a.priceFils - b.priceFils);
-        else if (sortBy === 'high') sorted.sort((a, b) => b.priceFils - a.priceFils);
-        else sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        sorted.sort((a, b) => {
+          const aOut = a.stockStatus === 'out' ? 1 : 0;
+          const bOut = b.stockStatus === 'out' ? 1 : 0;
+          if (aOut !== bOut) return aOut - bOut;
+
+          if (sortBy === 'low') return a.priceFils - b.priceFils;
+          if (sortBy === 'high') return b.priceFils - a.priceFils;
+
+          const rankDiff = getPriorityRank(a) - getPriorityRank(b);
+          if (rankDiff !== 0) return rankDiff;
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        });
         return sorted;
       }
 
@@ -1951,7 +2012,7 @@
           ok: true,
           data: {
             name, categoryId: String(input.categoryId || 'ac'), brand: String(input.brand || '').trim() || 'عام',
-            stockStatus: input.stockStatus === 'out' ? 'out' : 'available', energyLabel: String(input.energyLabel || '').trim(),
+            stockStatus: input.stockStatus === 'out' ? 'out' : 'available', energyLabel: String(input.energyLabel || '').trim(), offerLabel: String(input.offerLabel || '').trim().slice(0, 60),
             priceFils, oldPriceFils, shortSpecs, fullSpecs: String(input.fullSpecs || '').trim() || shortSpecs,
             imageUrl: input.imageUrl ? (SecurityModule.sanitizeUrl(input.imageUrl, true) || null) : null
           }
@@ -2703,6 +2764,7 @@
             : `<div class="price-box-wrapper"><span class="normal-price-blue num">${priceStr} د.أ</span></div>`;
           const stockBadge = isAvail ? `<span class="stock-badge-tag stock-available">متوفر</span>` : `<span class="stock-badge-tag stock-out">نفدت الكمية</span>`;
           const energyBadge = p.energyLabel ? `<div class="energy-badge-tag">${SchemaModule.UI_ICONS.zap}<span>${SchemaModule.escapeHTML(p.energyLabel)}</span></div>` : '';
+          const offerBadge = (isAvail && p.offerLabel) ? `<div class="offer-duration-badge">${SchemaModule.UI_ICONS.clock}<span>${SchemaModule.escapeHTML(p.offerLabel)}</span></div>` : '';
           const waUrl = SecurityModule.sanitizeUrl(`https://wa.me/${settings.waNumber}?text=${encodeURIComponent(`مرحباً ${settings.storeName}، أريد الاستفسار عن: ${p.name} (${p.brand}) بسعر ${priceStr} د.أ`)}`) || '#';
           const callUrl = SecurityModule.sanitizeUrl(`tel:${settings.phoneNumber || settings.waNumber}`) || '#';
           const safeId = SchemaModule.escapeHTML(p.id);
@@ -2717,7 +2779,7 @@
             <div class="product-brand">${SchemaModule.escapeHTML(p.brand)}</div>
             <div class="product-title" data-action="details" data-id="${safeId}">${SchemaModule.escapeHTML(p.name)}</div>
             <div class="product-specs">${SchemaModule.escapeHTML(p.shortSpecs)}</div>
-            ${energyBadge}${priceHtml}
+            ${energyBadge}${offerBadge}${priceHtml}
             <div class="product-actions-row">
               <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="p-btn-wa">${SchemaModule.UI_ICONS.wa}<span>واتساب</span></a>
               <a href="${callUrl}" class="p-btn-call" title="اتصال" aria-label="اتصال">${SchemaModule.UI_ICONS.phone}</a>
@@ -2754,6 +2816,7 @@
         const safeImg = p.imageUrl ? SecurityModule.sanitizeUrl(p.imageUrl, true) : '';
         const stockBadge = isAvail ? `<span class="stock-badge-tag stock-available" style="position:static;">متوفر</span>` : `<span class="stock-badge-tag stock-out" style="position:static;">نفدت الكمية</span>`;
         const energyBadge = p.energyLabel ? `<span class="energy-badge-tag" style="margin:0;">${SchemaModule.UI_ICONS.zap}<span>${SchemaModule.escapeHTML(p.energyLabel)}</span></span>` : '';
+        const offerBadge = (isAvail && p.offerLabel) ? `<span class="offer-duration-badge" style="margin:0;">${SchemaModule.UI_ICONS.clock}<span>${SchemaModule.escapeHTML(p.offerLabel)}</span></span>` : '';
         const lines = (p.fullSpecs || p.shortSpecs || '').split('\n').map(l => l.trim()).filter(Boolean);
         const fullSpecsHtml = lines.length > 0 ? `<ul class="full-specs-list">${lines.map(l => `<li>${SchemaModule.escapeHTML(l)}</li>`).join('')}</ul>` : '';
         const priceHtml = pct > 0 ? `<span class="old-price-text num" style="font-size:0.9rem;">${SchemaModule.filsToJodString(p.oldPriceFils)} د.أ</span><span class="new-price-red num" style="font-size:1.3rem;">${priceStr} د.أ</span>` : `<span class="normal-price-blue num" style="font-size:1.22rem;">${priceStr} د.أ</span>`;
@@ -2767,7 +2830,7 @@
           ${galleryHtml}
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
             <span style="color:var(--accent-red); font-weight:900; font-size:0.84rem;">${SchemaModule.escapeHTML(p.brand)}</span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">${stockBadge} ${energyBadge}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${stockBadge} ${energyBadge} ${offerBadge}</div>
           </div>
           <h3 style="font-size:1.08rem; color:var(--text-main); font-weight:900; margin-bottom:8px;">${SchemaModule.escapeHTML(p.name)}</h3>
           <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:12px;">${priceHtml}</div>
@@ -3287,12 +3350,13 @@
         if (currentEditingImage) { imgElem.src = currentEditingImage; box.style.display = 'block'; } else { imgElem.src = ''; box.style.display = 'none'; }
       }
       function deleteSingleImagePreview() { currentEditingImage = null; document.getElementById('admProdImgFile').value = ''; renderImagePreview(); }
+      function setOfferLabelPreset(text) { const el = document.getElementById('admProdOfferLabel'); if (el) el.value = text || ''; }
       async function saveProduct() {
         setInlineError('errProdName', ''); setInlineError('errProdPrice', '');
         const res = await Store.actions.saveProduct({
           name: document.getElementById('admProdName').value, categoryId: document.getElementById('admProdCatSelect').value,
           brand: document.getElementById('admProdBrand').value, stockStatus: document.getElementById('admProdStock').value,
-          energyLabel: document.getElementById('admProdEnergy').value, priceInput: document.getElementById('admProdPrice').value,
+          energyLabel: document.getElementById('admProdEnergy').value, offerLabel: document.getElementById('admProdOfferLabel').value, priceInput: document.getElementById('admProdPrice').value,
           oldPriceInput: document.getElementById('admProdOldPrice').value, shortSpecs: document.getElementById('admProdSpecs').value,
           fullSpecs: document.getElementById('admProdFullSpecs').value, imageUrl: currentEditingImage
         }, editingProductId);
@@ -3323,7 +3387,7 @@
         editingProductId = p.id; prodCatManuallyChosen = true; const _h = document.getElementById('prodAutoCatHint'); if (_h) _h.style.display = 'none';
         document.getElementById('admProdName').value = p.name; document.getElementById('admProdCatSelect').value = p.categoryId;
         document.getElementById('admProdBrand').value = p.brand; document.getElementById('admProdStock').value = p.stockStatus;
-        document.getElementById('admProdEnergy').value = p.energyLabel || '';
+        document.getElementById('admProdEnergy').value = p.energyLabel || ''; document.getElementById('admProdOfferLabel').value = p.offerLabel || '';
         document.getElementById('admProdOldPrice').value = p.oldPriceFils ? SchemaModule.filsToJodString(p.oldPriceFils) : '';
         document.getElementById('admProdPrice').value = SchemaModule.filsToJodString(p.priceFils);
         document.getElementById('admProdSpecs').value = p.shortSpecs; document.getElementById('admProdFullSpecs').value = p.fullSpecs;
@@ -3333,7 +3397,7 @@
       }
       function resetProductForm() {
         editingProductId = null; currentEditingImage = null; prodCatManuallyChosen = false; const _h = document.getElementById('prodAutoCatHint'); if (_h) { _h.textContent = ''; _h.style.display = 'none'; }
-        ['admProdName','admProdBrand','admProdOldPrice','admProdPrice','admProdSpecs','admProdFullSpecs','admProdImgFile'].forEach(id => { document.getElementById(id).value = ''; });
+        ['admProdName','admProdBrand','admProdOldPrice','admProdPrice','admProdOfferLabel','admProdSpecs','admProdFullSpecs','admProdImgFile'].forEach(id => { document.getElementById(id).value = ''; });
         document.getElementById('admProdStock').value = 'available'; document.getElementById('admProdEnergy').value = '';
         setInlineError('errProdName', ''); setInlineError('errProdPrice', ''); renderImagePreview();
         document.getElementById('prodFormTitle').textContent = 'إضافة أو تعديل جهاز'; document.getElementById('btnSaveProduct').textContent = 'حفظ الجهاز';
@@ -3360,8 +3424,9 @@
           const safeId = SchemaModule.escapeHTML(p.id), priceStr = SchemaModule.filsToJodString(p.priceFils);
           const pct = DomainLogic.calculateDiscountPercent(p.priceFils, p.oldPriceFils);
           const priceLabel = pct > 0 ? `<span style="color:var(--accent-red); font-weight:800;">${priceStr} د.أ</span> (قبل: <del>${SchemaModule.filsToJodString(p.oldPriceFils)}</del> | -${pct}%)` : `${priceStr} د.أ`;
+          const offerTag = p.offerLabel ? ` <span class="dup-badge" style="margin-right:4px;">${SchemaModule.escapeHTML(p.offerLabel)}</span>` : '';
           const row = document.createElement('div'); row.className = 'item-crud-row';
-          row.innerHTML = `<div><div>${SchemaModule.escapeHTML(p.name)} <small style="color:var(--text-muted);">(${p.stockStatus === 'out' ? 'نفدت' : 'متوفر'})</small></div><div class="num" style="font-size:0.75rem; color:var(--text-muted);">${priceLabel}</div></div><div class="crud-actions"><button type="button" class="crud-icon-btn edit" data-action="edit-prod" data-id="${safeId}" title="تعديل">${SchemaModule.UI_ICONS.edit}</button><button type="button" class="crud-icon-btn del" data-action="del-prod" data-id="${safeId}" title="حذف">${SchemaModule.UI_ICONS.trash}</button></div>`;
+          row.innerHTML = `<div><div>${SchemaModule.escapeHTML(p.name)} <small style="color:var(--text-muted);">(${p.stockStatus === 'out' ? 'نفدت' : 'متوفر'})</small></div><div class="num" style="font-size:0.75rem; color:var(--text-muted);">${priceLabel}${offerTag}</div></div><div class="crud-actions"><button type="button" class="crud-icon-btn edit" data-action="edit-prod" data-id="${safeId}" title="تعديل">${SchemaModule.UI_ICONS.edit}</button><button type="button" class="crud-icon-btn del" data-action="del-prod" data-id="${safeId}" title="حذف">${SchemaModule.UI_ICONS.trash}</button></div>`;
           frag.appendChild(row);
         });
         box.appendChild(frag);
@@ -3404,7 +3469,7 @@
         switchTab, exportBackup, importBackup, copyDiagnostics, clearDiagnostics,
         populateIconDropdown, autoDetectCatIcon, updateIconPreview,
         saveCategory, resetCategoryForm, moveSelectedCat, cancelCatReorder, handleSingleImageUpload, deleteSingleImagePreview,
-        saveProduct, resetProductForm, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual, addBanner, archiveAllOrders, purgeAllArchivedOrders, setOrderViewMode, handleAdminOrderSearch, clearAdminOrderSearch, savePromoSettings, saveGeneralSettings
+        saveProduct, resetProductForm, setOfferLabelPreset, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual, addBanner, archiveAllOrders, purgeAllArchivedOrders, setOrderViewMode, handleAdminOrderSearch, clearAdminOrderSearch, savePromoSettings, saveGeneralSettings
       };
     })();
 
