@@ -191,6 +191,22 @@
       border: none; padding: 0 14px; height: 40px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
     .back-btn-cat:active { transform: scale(0.96); }
+    .section-header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .share-btn-cat {
+      display: none; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border-color);
+      color: var(--primary); cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: transform 0.15s var(--ease), border-color 0.2s;
+    }
+    .share-btn-cat:active { transform: scale(0.95); border-color: var(--primary); }
+    .cust-info-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .cust-info-head label { margin-bottom: 0 !important; }
+    .cust-clear-btn {
+      display: none; background: transparent; border: none; color: var(--accent-red);
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; padding: 2px 6px; border-radius: 8px;
+    }
+    .cust-clear-btn:active { background: var(--danger-bg); }
 
     /* Sticky Category Group Filter Bar (solid surface, zero blur for 60fps mobile) */
     .cat-controls-sticky {
@@ -1057,11 +1073,16 @@
   <!-- Section Title & Back Button -->
   <div class="section-header">
     <h2 id="viewSectionTitle">تصفح الأجهزة حسب القسم</h2>
-    <span class="section-count" id="catCountLabel"></span>
-    <button type="button" class="back-btn-cat" id="backBtn" onclick="App.ui.showCategoriesView()">
-      <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-      <span>رجوع للأقسام</span>
-    </button>
+    <div class="section-header-actions">
+      <span class="section-count" id="catCountLabel"></span>
+      <button type="button" class="share-btn-cat" id="shareCatBtn" onclick="App.ui.shareCategory()" title="مشاركة القسم" aria-label="مشاركة القسم">
+        <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </button>
+      <button type="button" class="back-btn-cat" id="backBtn" onclick="App.ui.showCategoriesView()">
+        <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        <span>رجوع للأقسام</span>
+      </button>
+    </div>
   </div>
 
   <!-- Sticky Category Groups Filter Bar -->
@@ -1113,7 +1134,10 @@
       <div class="modal-body-scroll" id="cartList"></div>
       <div style="padding:14px; background:var(--surface-soft); border-top:1px solid var(--border-color);">
         <div class="form-group-sm" style="margin-bottom:10px;">
-          <label>معلومات التوصيل (اختياري):</label>
+          <div class="cust-info-head">
+            <label>معلومات التوصيل (اختياري):</label>
+            <button type="button" id="btnClearCustInfo" class="cust-clear-btn" onclick="App.cart.clearSavedCustomerInfo()">مسح</button>
+          </div>
           <input type="text" id="custName" autocomplete="name" placeholder="الاسم الكريم..." style="margin-bottom:6px; background:var(--surface);">
           <input type="text" id="custAddress" autocomplete="street-address" placeholder="المدينة / المنطقة / الشارع..." style="margin-bottom:6px; background:var(--surface);">
           <input type="tel" id="custPhone" inputmode="tel" autocomplete="tel" class="ltr-input" placeholder="رقم الهاتف..." style="background:var(--surface);">
@@ -1642,7 +1666,7 @@
        ========================================================================= */
     const SchemaModule = (() => {
       const APP_ID = 'liwaa-store';
-      const APP_VERSION = '1.5.0';
+      const APP_VERSION = '1.5.1';
       const SCHEMA_VERSION = 1;
       const PAGE_SIZE = 24;
 
@@ -3162,11 +3186,14 @@
         const countLabel = document.getElementById('catCountLabel');
         document.getElementById('searchClearBtn').style.display = searchQuery ? 'inline-flex' : 'none';
 
+        const shareCatBtn = document.getElementById('shareCatBtn');
         const showingProducts = Boolean(searchQuery || currentCatId || sortBy !== 'newest');
         if (!showingProducts) {
           catGrid.style.display = 'grid'; prodGrid.style.display = 'none'; backBtn.style.display = 'none';
+          if (shareCatBtn) shareCatBtn.style.display = 'none';
           if (countLabel) countLabel.style.display = 'inline';
           titleEl.textContent = 'تصفح الأجهزة حسب القسم';
+          syncAddressBarParams(null);
           bindCategoryGroupEvents();
           renderCategoriesGrid();
           return;
@@ -3174,11 +3201,16 @@
         catGrid.style.display = 'none'; prodGrid.style.display = 'grid'; backBtn.style.display = 'inline-flex';
         if (stickyBar) stickyBar.style.display = 'none';
         if (countLabel) countLabel.style.display = 'none';
-        if (searchQuery) titleEl.textContent = `نتائج البحث: "${searchQuery}"`;
-        else if (currentCatId) {
+        if (shareCatBtn) shareCatBtn.style.display = (currentCatId && !searchQuery) ? 'inline-flex' : 'none';
+        if (searchQuery) {
+          titleEl.textContent = `نتائج البحث: "${searchQuery}"`;
+        } else if (currentCatId) {
           const cat = Store.selectors.getActiveCategories().find(c => c.id === currentCatId);
           titleEl.textContent = cat ? `قسم: ${cat.name}` : 'الأجهزة';
-        } else titleEl.textContent = 'جميع الأجهزة';
+          if (cat) syncAddressBarParams(cat.id);
+        } else {
+          titleEl.textContent = 'جميع الأجهزة';
+        }
         renderProductsGrid(visibleProductsCount);
       }
 
@@ -3349,20 +3381,141 @@
         App.openModal('productDetailsModal');
       }
 
-      function shareProduct(productId) {
-        const p = Store.selectors.getActiveProducts().find(item => item.id === productId); if (!p) return;
-        const text = `${p.name} - ${SchemaModule.filsToJodString(p.priceFils)} د.أ\n${Store.selectors.getSettings().storeName}`;
-        if (navigator.share) navigator.share({ title: p.name, text, url: window.location.href }).catch(() => {});
-        else window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + window.location.href)}`, '_blank', 'noopener,noreferrer');
+      let deepLinkHandled = false;
+
+      function buildShareUrl(params = {}) {
+        try {
+          const url = new URL(window.location.href);
+          url.search = '';
+          url.hash = '';
+          Object.entries(params).forEach(([k, v]) => {
+            if (v !== null && v !== undefined && String(v).trim() !== '') url.searchParams.set(k, String(v).trim());
+          });
+          return url.toString();
+        } catch (_) {
+          return window.location.href;
+        }
       }
 
-      return { showToast, updateSyncBadge, updateCartBadge, renderHeaderAndFooter, renderBannerSliderTrack, startSliderTimer, stopSliderTimer, bindDelegatedStoreEvents, renderMainView, handleSearchInput, clearSearch, handleSortChange, showCategoriesView, openFullImageViewer, openProductDetailsModal, shareProduct };
+      function syncAddressBarParams(catId) {
+        if (!deepLinkHandled && (new URLSearchParams(window.location.search).has('cat') || new URLSearchParams(window.location.search).has('product'))) return;
+        try {
+          const targetUrl = catId ? buildShareUrl({ cat: catId }) : buildShareUrl({});
+          if (window.location.href !== targetUrl) history.replaceState(history.state, '', targetUrl);
+        } catch (_) {}
+      }
+
+      function shareCategory() {
+        const { currentCatId } = Store.selectors.getUI();
+        if (!currentCatId) return;
+        const cat = Store.selectors.getActiveCategories().find(c => c.id === currentCatId);
+        if (!cat) return;
+        const storeName = Store.selectors.getSettings().storeName;
+        const shareUrl = buildShareUrl({ cat: cat.id });
+        const text = `تصفح أسعار قسم ${cat.name} في ${storeName}`;
+        if (navigator.share) navigator.share({ title: `${cat.name} - ${storeName}`, text, url: shareUrl }).catch(() => {});
+        else window.open(`https://wa.me/?text=${encodeURIComponent(text + '\n' + shareUrl)}`, '_blank', 'noopener,noreferrer');
+      }
+
+      function shareProduct(productId) {
+        const p = Store.selectors.getActiveProducts().find(item => item.id === productId); if (!p) return;
+        const shareUrl = buildShareUrl({ product: p.id });
+        const text = `${p.name} - ${SchemaModule.filsToJodString(p.priceFils)} د.أ\n${Store.selectors.getSettings().storeName}`;
+        if (navigator.share) navigator.share({ title: p.name, text, url: shareUrl }).catch(() => {});
+        else window.open(`https://wa.me/?text=${encodeURIComponent(text + '\n' + shareUrl)}`, '_blank', 'noopener,noreferrer');
+      }
+
+      function applyDeepLinkFromUrl(isAfterCloudSync = false) {
+        if (deepLinkHandled) return;
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const prodParam = (sp.get('product') || '').trim();
+          const catParam = (sp.get('cat') || '').trim();
+          if (!prodParam && !catParam) { deepLinkHandled = true; return; }
+
+          if (prodParam) {
+            const prod = Store.selectors.getActiveProducts().find(p => p.id === prodParam);
+            if (prod) {
+              deepLinkHandled = true;
+              if (prod.categoryId) Store.actions.setCategoryView(prod.categoryId);
+              openProductDetailsModal(prod.id);
+              return;
+            }
+          }
+          if (catParam) {
+            const cats = Store.selectors.getActiveCategories();
+            const cat = cats.find(c => c.id === catParam) || cats.find(c => c.iconKey === catParam);
+            if (cat) {
+              deepLinkHandled = true;
+              Store.actions.setCategoryView(cat.id);
+              return;
+            }
+          }
+          if (isAfterCloudSync) deepLinkHandled = true;
+        } catch (_) {
+          deepLinkHandled = true;
+        }
+      }
+
+      return { showToast, updateSyncBadge, updateCartBadge, renderHeaderAndFooter, renderBannerSliderTrack, startSliderTimer, stopSliderTimer, bindDelegatedStoreEvents, renderMainView, handleSearchInput, clearSearch, handleSortChange, showCategoriesView, openFullImageViewer, openProductDetailsModal, shareProduct, shareCategory, applyDeepLinkFromUrl };
     })();
 
     /* =========================================================================
        CART UI CONTROLLER
        ========================================================================= */
     const CartUI = (() => {
+      const CUSTOMER_INFO_KEY = 'liwaa_customer_delivery_v1';
+
+      function updateClearCustBtnVisibility() {
+        const btn = document.getElementById('btnClearCustInfo');
+        if (!btn) return;
+        const hasAny = Boolean(
+          (document.getElementById('custName')?.value || '').trim() ||
+          (document.getElementById('custAddress')?.value || '').trim() ||
+          (document.getElementById('custPhone')?.value || '').trim()
+        );
+        btn.style.display = hasAny ? 'inline-block' : 'none';
+      }
+
+      function saveCustomerInfoLocal() {
+        const info = {
+          name: (document.getElementById('custName')?.value || '').trim().slice(0, 80),
+          address: (document.getElementById('custAddress')?.value || '').trim().slice(0, 160),
+          phone: (document.getElementById('custPhone')?.value || '').trim().slice(0, 30)
+        };
+        if (!info.name && !info.address && !info.phone) {
+          try { localStorage.removeItem(CUSTOMER_INFO_KEY); } catch (_) {}
+        } else {
+          RepositoryModule.setLocalPref(CUSTOMER_INFO_KEY, info);
+        }
+        updateClearCustBtnVisibility();
+      }
+
+      function loadCustomerInfoLocal() {
+        const saved = RepositoryModule.getLocalPref(CUSTOMER_INFO_KEY, null);
+        if (saved && typeof saved === 'object') {
+          const n = document.getElementById('custName');
+          const a = document.getElementById('custAddress');
+          const p = document.getElementById('custPhone');
+          if (n && !n.value && saved.name) n.value = String(saved.name);
+          if (a && !a.value && saved.address) a.value = String(saved.address);
+          if (p && !p.value && saved.phone) p.value = String(saved.phone);
+        }
+        updateClearCustBtnVisibility();
+      }
+
+      function clearSavedCustomerInfo() {
+        const n = document.getElementById('custName');
+        const a = document.getElementById('custAddress');
+        const p = document.getElementById('custPhone');
+        if (n) n.value = '';
+        if (a) a.value = '';
+        if (p) p.value = '';
+        try { localStorage.removeItem(CUSTOMER_INFO_KEY); } catch (_) {}
+        updateClearCustBtnVisibility();
+        UIService.showToast({ message: 'تم مسح معلومات التوصيل المحفوظة' });
+      }
+
       function bindEvents() {
         document.getElementById('cartList').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-qty-delta]');
@@ -3370,6 +3523,11 @@
           Store.actions.changeCartQty(btn.dataset.id, Number(btn.dataset.qtyDelta));
           renderCartModal();
         });
+        ['custName', 'custAddress', 'custPhone'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', saveCustomerInfoLocal);
+        });
+        loadCustomerInfoLocal();
       }
       function add(productId, btnEl = null) {
         const added = Store.actions.addToCart(productId);
@@ -3408,10 +3566,11 @@
         }
         document.getElementById('cartTotal').textContent = `${SchemaModule.filsToJodString(summary.totalFils)} د.أ`;
       }
-      function openModal() { renderCartModal(); App.openModal('cartModal'); }
+      function openModal() { loadCustomerInfoLocal(); renderCartModal(); App.openModal('cartModal'); }
       async function sendToWhatsApp() {
         const btn = document.getElementById('btnSendWa'); if (btn) btn.disabled = true;
         try {
+          saveCustomerInfoLocal();
           const res = await Store.actions.submitWhatsAppOrder({
             customerName: document.getElementById('custName').value,
             customerAddress: document.getElementById('custAddress').value,
@@ -3420,7 +3579,7 @@
           if (res.ok && res.waUrl) { App.closeModal('cartModal'); window.open(res.waUrl, '_blank', 'noopener,noreferrer'); }
         } finally { setTimeout(() => { if (btn) btn.disabled = false; }, 1000); }
       }
-      return { bindEvents, add, openModal, sendToWhatsApp };
+      return { bindEvents, add, openModal, sendToWhatsApp, clearSavedCustomerInfo };
     })();
 
     /* =========================================================================
@@ -4061,10 +4220,11 @@
           await RepositoryModule.requestPersistence();
           AdminUI.populateIconDropdown();
           await Store.actions.bootstrap();
+          UIService.applyDeepLinkFromUrl(false);
           UIService.startSliderTimer();
           SecurityModule.markBootSuccess();
           registerServiceWorker();
-          Store.actions.syncWithCloud();
+          Store.actions.syncWithCloud().then(() => UIService.applyDeepLinkFromUrl(true));
 
           window.addEventListener('online', () => { UIService.showToast({ message: 'تم استعادة الاتصال.. جاري المزامنة' }); Store.actions.syncWithCloud(); });
           window.addEventListener('offline', () => { Store.actions.setSyncOffline(); UIService.showToast({ message: 'أنت تعمل الآن في الوضع أوفلاين' }); });
