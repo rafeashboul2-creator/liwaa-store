@@ -395,6 +395,218 @@
     .modal-head h3 { font-size: 0.98rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
     .modal-close-btn { background: rgba(255, 255, 255, 0.14); border: none; color: #ffffff; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
+    /* Full-Screen Native Admin Workspace (v1.6.0) */
+    .app-modal.admin-fullscreen {
+      padding: 0;
+      background: var(--bg-base);
+      align-items: stretch;
+      justify-content: center;
+      z-index: 220;
+    }
+    .admin-shell {
+      width: 100%;
+      max-width: 560px;
+      height: 100dvh;
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .admin-top-bar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+    body.dark-mode .admin-top-bar {
+      background: #172038;
+      color: #eef2ff;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .admin-top-title-wrap { min-width: 0; }
+    .admin-top-title {
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .admin-top-sub {
+      font-size: 0.7rem;
+      opacity: 0.82;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .admin-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .admin-top-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease), background 0.15s;
+    }
+    .admin-top-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.24); }
+    .admin-scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 24px 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Admin Quick KPI Row */
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .admin-kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-kpi-val {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+    .admin-kpi-card.kpi-alert .admin-kpi-val { color: var(--accent-red); }
+    .admin-kpi-card.kpi-ok .admin-kpi-val { color: var(--success); }
+    .admin-kpi-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    /* Collapsible Add Forms & Diagnostics */
+    .admin-add-toggle-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--primary);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s var(--ease), background 0.15s;
+    }
+    .admin-add-toggle-btn:active { transform: scale(0.98); background: var(--primary-soft); }
+    .admin-add-toggle-btn.is-open {
+      border-style: solid;
+      background: var(--primary-soft);
+    }
+    .admin-collapsible-card { display: none; }
+    .admin-collapsible-card.is-open { display: block; }
+    .admin-details-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-details-card summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .admin-details-card summary::-webkit-details-marker { display: none; }
+    .admin-details-card[open] summary { margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+    .admin-details-chevron { transition: transform 0.2s var(--ease); color: var(--text-muted); }
+    .admin-details-card[open] .admin-details-chevron { transform: rotate(180deg); }
+
+    /* Fixed Bottom Navigation Bar */
+    .admin-bottom-nav {
+      background: var(--surface);
+      border-top: 1px solid var(--border-color);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 -2px 12px rgba(20, 24, 36, 0.06);
+    }
+    .admin-nav-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 52px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 800;
+      transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s;
+    }
+    .admin-nav-btn:active { transform: scale(0.95); }
+    .admin-nav-btn .nav-ico-pill {
+      width: 44px;
+      height: 28px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s var(--ease);
+    }
+    .admin-nav-btn.active { color: var(--primary); font-weight: 900; }
+    .admin-nav-btn.active .nav-ico-pill { background: var(--primary-soft); color: var(--primary); }
+    .admin-nav-badge {
+      display: none;
+      position: absolute;
+      top: 4px;
+      left: calc(50% - 20px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent-red);
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
     .admin-tabs { display: flex; background: var(--surface-soft); border-bottom: 1px solid var(--border-color); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; width: 100%; }
     .admin-tabs::-webkit-scrollbar { display: none; }
     .tab-btn { flex: 0 0 auto; height: 46px; padding: 0 14px; border: none; border-bottom: 3px solid transparent; background: transparent; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
@@ -1178,47 +1390,46 @@
     </div>
   </div>
 
-  <!-- Modal: Admin Dashboard -->
-  <div class="app-modal" id="adminModal" onclick="App.closeModal('adminModal')">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-head">
-        <h3>
-          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>لوحة تحكم المتجر</span>
-        </h3>
-        <button type="button" class="modal-close-btn" onclick="App.closeModal('adminModal')" aria-label="إغلاق">
-          <svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- Full-Screen Native Admin Dashboard (v1.6.0) -->
+  <div class="app-modal admin-fullscreen" id="adminModal">
+    <div class="admin-shell">
+      <div class="admin-top-bar">
+        <div class="admin-top-title-wrap">
+          <div class="admin-top-title">
+            <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span id="adminHeaderTitle">إدارة الطلبات</span>
+          </div>
+          <div class="admin-top-sub">لوحة تحكم محلات لواء الدين</div>
+        </div>
+        <div class="admin-top-actions">
+          <button type="button" class="admin-top-btn" onclick="App.triggerManualSync()" title="مزامنة الآن" aria-label="مزامنة الآن">
+            <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+          <button type="button" class="admin-top-btn" onclick="App.closeModal('adminModal')" aria-label="العودة للمتجر">
+            <span>المتجر</span>
+            <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="admin-tabs">
-        <button type="button" class="tab-btn active" onclick="App.admin.switchTab('tabOrders', event)">
-          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-          <span>الطلبات</span>
-        </button>
-        <button type="button" class="tab-btn" onclick="App.admin.switchTab('tabProducts', event)">
-          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          <span>الأجهزة</span>
-        </button>
-        <button type="button" class="tab-btn" onclick="App.admin.switchTab('tabCategories', event)">
-          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          <span>الأقسام</span>
-        </button>
-        <button type="button" class="tab-btn" onclick="App.admin.switchTab('tabGeneral', event)">
-          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>المحل</span>
-        </button>
-        <button type="button" class="tab-btn" onclick="App.admin.switchTab('tabBanner', event)">
-          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          <span>البنرات</span>
-        </button>
-        <button type="button" class="tab-btn" onclick="App.admin.switchTab('tabSecurity', event)">
-          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>النسخ والأمان</span>
-        </button>
-      </div>
-      <div class="modal-body-scroll">
-        <!-- Tab 0: Orders -->
+
+      <div class="admin-scroll-body" id="adminScrollBody">
+        <!-- Tab 1: Orders + Quick KPIs -->
         <div id="tabOrders" class="admin-tab-content">
+          <div class="admin-kpi-grid">
+            <div class="admin-kpi-card kpi-alert">
+              <div class="admin-kpi-val num" id="kpiNewOrders">0</div>
+              <div class="admin-kpi-lbl">طلبات جديدة</div>
+            </div>
+            <div class="admin-kpi-card kpi-ok">
+              <div class="admin-kpi-val num" id="kpiAvailProds">0</div>
+              <div class="admin-kpi-lbl">أجهزة متوفرة</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-val num" id="kpiActiveOffers">0</div>
+              <div class="admin-kpi-lbl">عروض فعّالة</div>
+            </div>
+          </div>
+
           <div class="admin-card-section">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
               <h4 style="margin:0;">سجل الطلبات</h4>
@@ -1248,9 +1459,14 @@
           </div>
         </div>
 
-        <!-- Tab 1: Products -->
+        <!-- Tab 2: Products (Collapsible Add Form + Immediate Product List) -->
         <div id="tabProducts" class="admin-tab-content" style="display:none;">
-          <div class="admin-card-section">
+          <button type="button" id="btnToggleProdForm" class="admin-add-toggle-btn" onclick="App.admin.toggleProdForm()">
+            <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="btnToggleProdFormText">إضافة جهاز جديد</span>
+          </button>
+
+          <div id="prodFormCard" class="admin-card-section admin-collapsible-card">
             <h4 id="prodFormTitle">إضافة أو تعديل جهاز</h4>
             <div class="form-group-sm">
               <label>اسم الجهاز</label>
@@ -1329,9 +1545,10 @@
             </div>
             <div style="display:flex; gap:8px; margin-top:10px;">
               <button type="button" id="btnSaveProduct" class="btn-success" style="flex:1;" onclick="App.admin.saveProduct()">حفظ الجهاز</button>
-              <button type="button" id="btnCancelProduct" class="btn-neutral" style="display:none;" onclick="App.admin.resetProductForm()">إلغاء</button>
+              <button type="button" id="btnCancelProduct" class="btn-neutral" onclick="App.admin.resetProductForm()">إلغاء</button>
             </div>
           </div>
+
           <div class="admin-card-section">
             <h4 style="justify-content:space-between;">
               <span>الأجهزة الحالية بالمحل</span>
@@ -1353,9 +1570,14 @@
           </div>
         </div>
 
-        <!-- Tab 2: Categories -->
+        <!-- Tab 3: Categories (Collapsible Add Form + 3-Column Drag Grid) -->
         <div id="tabCategories" class="admin-tab-content" style="display:none;">
-          <div class="admin-card-section">
+          <button type="button" id="btnToggleCatForm" class="admin-add-toggle-btn" onclick="App.admin.toggleCatForm()">
+            <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="btnToggleCatFormText">إضافة قسم جديد</span>
+          </button>
+
+          <div id="catFormCard" class="admin-card-section admin-collapsible-card">
             <h4 id="catFormTitle">إضافة أو تعديل قسم</h4>
             <div class="form-group-sm">
               <label>اسم القسم</label>
@@ -1371,9 +1593,10 @@
             </div>
             <div style="display:flex; gap:8px; margin-top:10px;">
               <button type="button" id="btnSaveCategory" class="btn-success" style="flex:1;" onclick="App.admin.saveCategory()">حفظ القسم</button>
-              <button type="button" id="btnCancelCategory" class="btn-neutral" style="display:none;" onclick="App.admin.resetCategoryForm()">إلغاء</button>
+              <button type="button" id="btnCancelCategory" class="btn-neutral" onclick="App.admin.resetCategoryForm()">إلغاء</button>
             </div>
           </div>
+
           <div class="admin-card-section">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
               <h4 style="margin:0;">الأقسام المفعلة حالياً</h4>
@@ -1393,16 +1616,18 @@
           </div>
         </div>
 
-        <!-- Tab 3: General Store Settings -->
+        <!-- Tab 4: Unified Store Settings, Banners, Backup & Collapsible Diagnostics -->
         <div id="tabGeneral" class="admin-tab-content" style="display:none;">
           <div class="admin-card-section">
-            <h4>نص الشريط الأحمر المتحرك علوياً</h4>
-            <div class="form-group-sm">
-              <label>النص الترويجي</label>
-              <input type="text" id="admPromoText">
+            <h4>حساب المدير والمزامنة السحابية</h4>
+            <div id="adminSessionPill" class="storage-pill">جاري التحقق من الجلسة...</div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <button type="button" id="adminSyncBtn" class="btn-primary" style="flex:1;" onclick="App.triggerManualSync()">مزامنة الآن</button>
+              <span id="adminSyncStatusBadge" class="sync-status-badge online" style="height:44px; padding:0 12px;"><span class="sync-dot"></span><span id="syncStatusText">متصل</span></span>
             </div>
-            <button type="button" class="btn-danger btn-full" onclick="App.admin.savePromoSettings()">تحديث الشريط المتحرك</button>
+            <button type="button" class="btn-danger btn-full" onclick="App.admin.logoutAdmin()">تسجيل الخروج من الإدارة</button>
           </div>
+
           <div class="admin-card-section">
             <h4>معلومات المحل وأوقات الدوام</h4>
             <div class="form-group-sm">
@@ -1423,12 +1648,21 @@
             </div>
             <button type="button" class="btn-primary btn-full" onclick="App.admin.saveGeneralSettings()">حفظ بيانات المحل</button>
           </div>
-        </div>
 
-        <!-- Tab 4: Banners -->
-        <div id="tabBanner" class="admin-tab-content" style="display:none;">
           <div class="admin-card-section">
-            <h4>إضافة بنر عروض رئيسي</h4>
+            <h4>نص الشريط الأحمر المتحرك علوياً</h4>
+            <div class="form-group-sm">
+              <label>النص الترويجي</label>
+              <input type="text" id="admPromoText">
+            </div>
+            <button type="button" class="btn-danger btn-full" onclick="App.admin.savePromoSettings()">تحديث الشريط المتحرك</button>
+          </div>
+
+          <details class="admin-details-card" id="bannerDetailsSection">
+            <summary>
+              <span>البنرات الإعلانية الرئيسية</span>
+              <svg class="ui-ico ui-ico-sm admin-details-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
             <div class="form-group-sm">
               <label>العنوان الرئيسي</label>
               <input type="text" id="admNewBannerTitle" placeholder="مثلاً: عروض الصيف على المكيفات">
@@ -1452,25 +1686,14 @@
                 <option value="linear-gradient(135deg, #7c3aed, #4c1d95)">بنفسجي ملكي</option>
               </select>
             </div>
-            <button type="button" class="btn-success btn-full" onclick="App.admin.addBanner()">إضافة البنر للمعرض</button>
-          </div>
-          <div class="admin-card-section">
-            <h4>البنرات المفعلة حالياً</h4>
-            <div id="adminBannerList"></div>
-          </div>
-        </div>
-
-        <!-- Tab 5: Backup, Auth & Diagnostics -->
-        <div id="tabSecurity" class="admin-tab-content" style="display:none;">
-          <div class="admin-card-section">
-            <h4>حساب المدير والمزامنة السحابية</h4>
-            <div id="adminSessionPill" class="storage-pill">جاري التحقق من الجلسة...</div>
-            <div style="display:flex; gap:8px; margin-bottom:10px;">
-              <button type="button" id="adminSyncBtn" class="btn-primary" style="flex:1;" onclick="App.triggerManualSync()">مزامنة الآن</button>
-              <span id="adminSyncStatusBadge" class="sync-status-badge online" style="height:44px; padding:0 12px;"><span class="sync-dot"></span><span id="syncStatusText">متصل</span></span>
+            <input type="hidden" id="admEditBannerId" value="">
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+              <button type="button" id="btnSaveBanner" class="btn-success" style="flex:1;" onclick="App.admin.saveBanner()">إضافة البنر للمعرض</button>
+              <button type="button" id="btnCancelBannerEdit" class="btn-neutral" style="display:none;" onclick="App.admin.resetBannerForm()">إلغاء</button>
             </div>
-            <button type="button" class="btn-danger btn-full" onclick="App.admin.logoutAdmin()">تسجيل الخروج من الإدارة</button>
-          </div>
+            <h4 style="margin-top:4px; margin-bottom:8px; font-size:0.82rem;">البنرات المفعلة حالياً</h4>
+            <div id="adminBannerList"></div>
+          </details>
 
           <div class="admin-card-section">
             <h4>النسخ الاحتياطي والاسترجاع الذكي</h4>
@@ -1489,16 +1712,48 @@
             </label>
           </div>
 
-          <div class="admin-card-section">
-            <h4>سجل التشخيص المصغّر (آخر 50 حدثاً — منقّح)</h4>
+          <details class="admin-details-card" id="diagDetailsSection">
+            <summary>
+              <span>سجل التشخيص المصغّر (آخر 50 حدثاً)</span>
+              <svg class="ui-ico ui-ico-sm admin-details-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
             <div id="diagLogBox" class="diag-log-box">لا توجد أخطاء مسجلة.</div>
             <div style="display:flex; gap:8px;">
               <button type="button" class="btn-neutral" style="flex:1;" onclick="App.admin.copyDiagnostics()">نسخ السجل</button>
-              <button type="button" class="btn-neutral" onclick="App.admin.clearDiagnostics()">مسح</button>
+              <button type="button" class="btn-danger" style="flex:1;" onclick="App.admin.clearDiagnostics()">مسح السجل</button>
             </div>
-          </div>
+          </details>
         </div>
       </div>
+
+      <!-- Fixed Bottom Navigation Bar (4 Native Tabs) -->
+      <nav class="admin-bottom-nav" aria-label="التنقل في لوحة التحكم">
+        <button type="button" class="admin-nav-btn active" data-tab="tabOrders" onclick="App.admin.switchTab('tabOrders', event)">
+          <span class="admin-nav-badge num" id="admOrdersNavBadge">0</span>
+          <span class="nav-ico-pill">
+            <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </span>
+          <span>الطلبات</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="tabProducts" onclick="App.admin.switchTab('tabProducts', event)">
+          <span class="nav-ico-pill">
+            <svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </span>
+          <span>الأجهزة</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="tabCategories" onclick="App.admin.switchTab('tabCategories', event)">
+          <span class="nav-ico-pill">
+            <svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>الأقسام</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="tabGeneral" onclick="App.admin.switchTab('tabGeneral', event)">
+          <span class="nav-ico-pill">
+            <svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          <span>المحل</span>
+        </button>
+      </nav>
     </div>
   </div>
 
@@ -1666,7 +1921,7 @@
        ========================================================================= */
     const SchemaModule = (() => {
       const APP_ID = 'liwaa-store';
-      const APP_VERSION = '1.5.1';
+      const APP_VERSION = '1.6.0';
       const SCHEMA_VERSION = 1;
       const PAGE_SIZE = 24;
 
@@ -2852,6 +3107,14 @@
             (list) => [...list, { id: SchemaModule.generateId('ban'), ...check.data, sortOrder: list.length, createdAt: ts, updatedAt: ts, deletedAt: null }],
             'تمت إضافة البنر بنجاح');
         },
+        async updateBanner(bannerId, input) {
+          const check = DomainLogic.validateBannerInput(input);
+          if (!check.ok) return { ok: false, error: check.error };
+          const ts = SchemaModule.nowISO();
+          return runOptimistic(`updBan_${bannerId}`, 'banners', 'liwaa_banners',
+            (list) => list.map(b => b.id === bannerId ? { ...b, ...check.data, updatedAt: ts } : b),
+            'تم تحديث البنر بنجاح');
+        },
         async archiveBanner(bannerId) {
           const ts = SchemaModule.nowISO();
           return runOptimistic(`archiveBan_${bannerId}`, 'banners', 'liwaa_banners',
@@ -3637,8 +3900,10 @@
           }
         });
         document.getElementById('adminBannerList').addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-action="del-ban"]');
-          if (btn) archiveBanner(btn.dataset.id);
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          if (btn.dataset.action === 'edit-ban') startEditBanner(btn.dataset.id);
+          else if (btn.dataset.action === 'del-ban') archiveBanner(btn.dataset.id);
         });
         const ordersEl = document.getElementById('adminOrdersList');
         ordersEl.addEventListener('click', (e) => {
@@ -3717,14 +3982,82 @@
       }
       function clearDiagnostics() { SecurityModule.clearLogs(); renderDiagnostics(); UIService.showToast({ message: 'تم مسح سجل التشخيص' }); }
 
-      function renderAllAdminLists() { renderOrdersList(); populateBannerCatSelect(); renderBannerList(); renderCatList(); renderProdList(); populateCatSelectForProducts(); }
+      const ADMIN_TAB_TITLES = {
+        tabOrders: 'إدارة الطلبات',
+        tabProducts: 'إدارة الأجهزة',
+        tabCategories: 'إدارة الأقسام',
+        tabGeneral: 'إعدادات المحل'
+      };
+
+      function updateAdminKpis() {
+        const activeOrders = Store.selectors.getActiveOrders();
+        const newOrdersCount = activeOrders.filter(o => o.status === 'new').length;
+        const activeProds = Store.selectors.getActiveProducts();
+        const availProdsCount = activeProds.filter(p => p.stockStatus !== 'out').length;
+        const activeOffersCount = activeProds.filter(p =>
+          p.stockStatus !== 'out' &&
+          ((Number.isInteger(p.oldPriceFils) && p.oldPriceFils > p.priceFils) || Boolean(p.offerLabel && String(p.offerLabel).trim() !== ''))
+        ).length;
+
+        const elNew = document.getElementById('kpiNewOrders');
+        const elAvail = document.getElementById('kpiAvailProds');
+        const elOffers = document.getElementById('kpiActiveOffers');
+        const navBadge = document.getElementById('admOrdersNavBadge');
+        if (elNew) elNew.textContent = String(newOrdersCount);
+        if (elAvail) elAvail.textContent = String(availProdsCount);
+        if (elOffers) elOffers.textContent = String(activeOffersCount);
+        if (navBadge) {
+          navBadge.textContent = newOrdersCount > 99 ? '99+' : String(newOrdersCount);
+          navBadge.style.display = newOrdersCount > 0 ? 'inline-flex' : 'none';
+        }
+      }
+
+      function setProdFormOpen(open) {
+        const card = document.getElementById('prodFormCard');
+        const btn = document.getElementById('btnToggleProdForm');
+        const txt = document.getElementById('btnToggleProdFormText');
+        if (!card || !btn) return;
+        card.classList.toggle('is-open', Boolean(open));
+        btn.classList.toggle('is-open', Boolean(open));
+        if (txt) txt.textContent = open ? 'إخفاء نموذج الجهاز' : 'إضافة جهاز جديد';
+      }
+
+      function toggleProdForm() {
+        const card = document.getElementById('prodFormCard');
+        const isOpen = card && card.classList.contains('is-open');
+        if (isOpen) resetProductForm();
+        else { setProdFormOpen(true); document.getElementById('admProdName')?.focus(); }
+      }
+
+      function setCatFormOpen(open) {
+        const card = document.getElementById('catFormCard');
+        const btn = document.getElementById('btnToggleCatForm');
+        const txt = document.getElementById('btnToggleCatFormText');
+        if (!card || !btn) return;
+        card.classList.toggle('is-open', Boolean(open));
+        btn.classList.toggle('is-open', Boolean(open));
+        if (txt) txt.textContent = open ? 'إخفاء نموذج القسم' : 'إضافة قسم جديد';
+      }
+
+      function toggleCatForm() {
+        const card = document.getElementById('catFormCard');
+        const isOpen = card && card.classList.contains('is-open');
+        if (isOpen) resetCategoryForm();
+        else { setCatFormOpen(true); document.getElementById('admNewCatName')?.focus(); }
+      }
+
+      function renderAllAdminLists() { updateAdminKpis(); renderOrdersList(); populateBannerCatSelect(); renderBannerList(); renderCatList(); renderProdList(); populateCatSelectForProducts(); }
       function switchTab(tabId, evt) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
         document.querySelectorAll('.admin-tab-content').forEach(c => c.style.display = 'none');
-        document.getElementById(tabId).style.display = 'block';
-        if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
-        if (tabId === 'tabOrders') renderOrdersList();
-        if (tabId === 'tabSecurity') { RepositoryModule.getStorageEstimate().then(t => { document.getElementById('storageStatsBox').textContent = t; }); renderDiagnostics(); }
+        const target = document.getElementById(tabId);
+        if (target) target.style.display = 'block';
+        const hdr = document.getElementById('adminHeaderTitle');
+        if (hdr) hdr.textContent = ADMIN_TAB_TITLES[tabId] || 'لوحة تحكم المتجر';
+        const scrollBody = document.getElementById('adminScrollBody');
+        if (scrollBody) scrollBody.scrollTop = 0;
+        if (tabId === 'tabOrders') { updateAdminKpis(); renderOrdersList(); }
+        if (tabId === 'tabGeneral') { RepositoryModule.getStorageEstimate().then(t => { document.getElementById('storageStatsBox').textContent = t; }); renderDiagnostics(); }
       }
 
       function exportBackup() {
@@ -3887,12 +4220,13 @@
         document.getElementById('admNewCatName').value = cat.name; document.getElementById('admCatIconKey').value = cat.iconKey || 'oven';
         updateIconPreview();
         document.getElementById('catFormTitle').textContent = 'تعديل القسم الحالي'; document.getElementById('btnSaveCategory').textContent = 'حفظ التعديلات';
-        document.getElementById('btnCancelCategory').style.display = 'inline-flex';
+        setCatFormOpen(true);
+        document.getElementById('adminScrollBody')?.scrollTo({ top: 0, behavior: 'smooth' });
       }
       function resetCategoryForm() {
         editingCategoryId = null; document.getElementById('admNewCatName').value = ''; setInlineError('errCatName', '');
         document.getElementById('catFormTitle').textContent = 'إضافة أو تعديل قسم'; document.getElementById('btnSaveCategory').textContent = 'حفظ القسم';
-        document.getElementById('btnCancelCategory').style.display = 'none';
+        setCatFormOpen(false);
       }
       function cancelCatReorder() {
         movingCatId = null;
@@ -4059,7 +4393,8 @@
         document.getElementById('admProdSpecs').value = p.shortSpecs; document.getElementById('admProdFullSpecs').value = p.fullSpecs;
         currentEditingImage = p.imageUrl || null; renderImagePreview();
         document.getElementById('prodFormTitle').textContent = 'تعديل جهاز حالي'; document.getElementById('btnSaveProduct').textContent = 'حفظ التعديلات';
-        document.getElementById('btnCancelProduct').style.display = 'inline-flex';
+        setProdFormOpen(true);
+        document.getElementById('adminScrollBody')?.scrollTo({ top: 0, behavior: 'smooth' });
       }
       function resetProductForm() {
         editingProductId = null; currentEditingImage = null; prodCatManuallyChosen = false; const _h = document.getElementById('prodAutoCatHint'); if (_h) { _h.textContent = ''; _h.style.display = 'none'; }
@@ -4067,7 +4402,7 @@
         document.getElementById('admProdStock').value = 'available'; document.getElementById('admProdEnergy').value = '';
         setInlineError('errProdName', ''); setInlineError('errProdPrice', ''); renderImagePreview();
         document.getElementById('prodFormTitle').textContent = 'إضافة أو تعديل جهاز'; document.getElementById('btnSaveProduct').textContent = 'حفظ الجهاز';
-        document.getElementById('btnCancelProduct').style.display = 'none';
+        setProdFormOpen(false);
       }
       function renderProdList() {
         const box = document.getElementById('adminProdList'); box.innerHTML = '';
@@ -4099,27 +4434,80 @@
       }
       async function archiveProduct(productId) { if (await App.confirmDialog('أرشفة الجهاز', 'هل أنت متأكد من أرشفة هذا الجهاز؟')) await Store.actions.archiveProduct(productId); }
       function populateBannerCatSelect() {
-        const sel = document.getElementById('admNewBannerCatLink'); sel.innerHTML = '<option value="">بدون ربط (بطاقة إعلامية)</option>';
+        const sel = document.getElementById('admNewBannerCatLink');
+        const prevVal = sel.value;
+        sel.innerHTML = '<option value="">بدون ربط (بطاقة إعلامية)</option>';
         Store.selectors.getActiveCategories().forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.textContent = `قسم: ${c.name}`; sel.appendChild(opt); });
+        if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
       }
-      async function addBanner() {
+      function startEditBanner(bannerId) {
+        const b = Store.selectors.getActiveBanners().find(x => x.id === bannerId);
+        if (!b) return;
+        populateBannerCatSelect();
+        document.getElementById('admEditBannerId').value = b.id;
+        document.getElementById('admNewBannerTitle').value = b.title || '';
+        document.getElementById('admNewBannerSub').value = b.subtitle || '';
+        const catSel = document.getElementById('admNewBannerCatLink');
+        catSel.value = (b.categoryId && Array.from(catSel.options).some(o => o.value === b.categoryId)) ? b.categoryId : '';
+        const gradSel = document.getElementById('admNewBannerGradient');
+        if (b.gradient && Array.from(gradSel.options).some(o => o.value === b.gradient)) gradSel.value = b.gradient;
         setInlineError('errBannerTitle', '');
-        const res = await Store.actions.addBanner({ title: document.getElementById('admNewBannerTitle').value, subtitle: document.getElementById('admNewBannerSub').value, categoryId: document.getElementById('admNewBannerCatLink').value || null, gradient: document.getElementById('admNewBannerGradient').value });
+        const saveBtn = document.getElementById('btnSaveBanner');
+        if (saveBtn) saveBtn.textContent = 'حفظ تعديل البنر';
+        const cancelBtn = document.getElementById('btnCancelBannerEdit');
+        if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+        const det = document.getElementById('bannerDetailsSection');
+        if (det) det.open = true;
+        const titleInp = document.getElementById('admNewBannerTitle');
+        if (titleInp) { titleInp.scrollIntoView({ behavior: 'smooth', block: 'center' }); titleInp.focus(); }
+      }
+      function resetBannerForm() {
+        const editEl = document.getElementById('admEditBannerId'); if (editEl) editEl.value = '';
+        const titleEl = document.getElementById('admNewBannerTitle'); if (titleEl) titleEl.value = '';
+        const subEl = document.getElementById('admNewBannerSub'); if (subEl) subEl.value = '';
+        const catEl = document.getElementById('admNewBannerCatLink'); if (catEl) catEl.value = '';
+        const gradEl = document.getElementById('admNewBannerGradient'); if (gradEl && gradEl.options.length) gradEl.selectedIndex = 0;
+        setInlineError('errBannerTitle', '');
+        const saveBtn = document.getElementById('btnSaveBanner');
+        if (saveBtn) saveBtn.textContent = 'إضافة البنر للمعرض';
+        const cancelBtn = document.getElementById('btnCancelBannerEdit');
+        if (cancelBtn) cancelBtn.style.display = 'none';
+      }
+      async function saveBanner() {
+        setInlineError('errBannerTitle', '');
+        const editId = document.getElementById('admEditBannerId').value;
+        const payload = {
+          title: document.getElementById('admNewBannerTitle').value,
+          subtitle: document.getElementById('admNewBannerSub').value,
+          categoryId: document.getElementById('admNewBannerCatLink').value || null,
+          gradient: document.getElementById('admNewBannerGradient').value
+        };
+        const res = editId ? await Store.actions.updateBanner(editId, payload) : await Store.actions.addBanner(payload);
         if (!res.ok && res.error) return setInlineError('errBannerTitle', res.error);
-        document.getElementById('admNewBannerTitle').value = ''; document.getElementById('admNewBannerSub').value = '';
+        resetBannerForm();
       }
       function renderBannerList() {
         const box = document.getElementById('adminBannerList'); box.innerHTML = '';
+        const list = Store.selectors.getActiveBanners();
+        if (!list.length) {
+          box.innerHTML = '<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:0.78rem; font-weight:700;">لا توجد بنرات مفعلة حالياً.</div>';
+          return;
+        }
         const frag = document.createDocumentFragment();
-        Store.selectors.getActiveBanners().forEach(b => {
+        list.forEach(b => {
           const safeId = SchemaModule.escapeHTML(b.id);
           const row = document.createElement('div'); row.className = 'item-crud-row';
-          row.innerHTML = `<span>${SchemaModule.escapeHTML(b.title)}</span><div class="crud-actions"><button type="button" class="crud-icon-btn del" data-action="del-ban" data-id="${safeId}" title="حذف">${SchemaModule.UI_ICONS.trash}</button></div>`;
+          row.innerHTML = `<span>${SchemaModule.escapeHTML(b.title)}</span><div class="crud-actions"><button type="button" class="crud-icon-btn edit" data-action="edit-ban" data-id="${safeId}" title="تعديل" aria-label="تعديل البنر">${SchemaModule.UI_ICONS.edit}</button><button type="button" class="crud-icon-btn del" data-action="del-ban" data-id="${safeId}" title="حذف" aria-label="حذف البنر">${SchemaModule.UI_ICONS.trash}</button></div>`;
           frag.appendChild(row);
         });
         box.appendChild(frag);
       }
-      async function archiveBanner(bannerId) { if (await App.confirmDialog('حذف البنر', 'هل أنت متأكد من حذف هذا البنر؟')) await Store.actions.archiveBanner(bannerId); }
+      async function archiveBanner(bannerId) {
+        if (await App.confirmDialog('حذف البنر', 'هل أنت متأكد من حذف هذا البنر؟')) {
+          if (document.getElementById('admEditBannerId').value === bannerId) resetBannerForm();
+          await Store.actions.archiveBanner(bannerId);
+        }
+      }
       async function archiveOrder(orderId) { if (await App.confirmDialog('أرشفة الطلب', 'هل تريد أرشفة هذا الطلب وإخفاءه من القائمة؟')) await Store.actions.archiveOrder(orderId); }
       async function archiveAllOrders() { if (await App.confirmDialog('أرشفة جميع الطلبات', 'سيتم أرشفة جميع الطلبات النشطة، ويمكنك التراجع فورياً من الشريط السفلي.')) await Store.actions.archiveAllOrders(); }
       async function savePromoSettings() { await Store.actions.updateSettings({ promoText: document.getElementById('admPromoText').value.trim() }, 'تم تحديث الشريط المتحرك'); }
@@ -4132,10 +4520,10 @@
 
       return {
         isAdminOpen, bindDelegatedAdminEvents, attemptLogin, submitAuthLogin, logoutAdmin, loadValues, renderAllAdminLists,
-        switchTab, exportBackup, importBackup, copyDiagnostics, clearDiagnostics,
+        switchTab, toggleProdForm, toggleCatForm, exportBackup, importBackup, copyDiagnostics, clearDiagnostics,
         populateIconDropdown, autoDetectCatIcon, updateIconPreview,
         saveCategory, resetCategoryForm, moveSelectedCat, cancelCatReorder, handleSingleImageUpload, deleteSingleImagePreview,
-        saveProduct, resetProductForm, setOfferLabelPreset, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual, addBanner, archiveAllOrders, purgeAllArchivedOrders, setOrderViewMode, handleAdminOrderSearch, clearAdminOrderSearch, savePromoSettings, saveGeneralSettings
+        saveProduct, resetProductForm, setOfferLabelPreset, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual, saveBanner, resetBannerForm, addBanner: saveBanner, archiveAllOrders, purgeAllArchivedOrders, setOrderViewMode, handleAdminOrderSearch, clearAdminOrderSearch, savePromoSettings, saveGeneralSettings
       };
     })();
 

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'liwaa-store-v1.5.1';
+const CACHE_NAME = 'liwaa-store-v1.6.0';
 const APP_SHELL = [
   './',
   './index.html',
