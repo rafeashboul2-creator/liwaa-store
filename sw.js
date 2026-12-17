@@ -1,6 +1,7 @@
 'use strict';
 
-const CACHE_NAME = 'liwaa-store-v1.6.1';
+const CACHE_NAME = 'liwaa-store-v1.7.0';
+const IMG_CACHE_NAME = 'liwaa-store-images-v1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,7 +20,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== IMG_CACHE_NAME)
+          .map((k) => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
@@ -35,8 +40,24 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Always go straight to network for Supabase Auth & DB calls
-  if (url.hostname.endsWith('supabase.co')) return;
+
+  // Supabase Storage public product images: cache-first for instant repeat loads
+  if (url.hostname.endsWith('supabase.co')) {
+    if (url.pathname.includes('/storage/v1/object/public/product-images/')) {
+      event.respondWith(
+        caches.open(IMG_CACHE_NAME).then((cache) =>
+          cache.match(req).then((cached) => {
+            if (cached) return cached;
+            return fetch(req).then((res) => {
+              if (res && res.ok) cache.put(req, res.clone());
+              return res;
+            });
+          })
+        )
+      );
+    }
+    return;
+  }
 
   // Navigation requests: network-first with offline index.html fallback
   if (req.mode === 'navigate') {

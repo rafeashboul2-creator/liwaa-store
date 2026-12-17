@@ -1964,7 +1964,7 @@
        ========================================================================= */
     const SchemaModule = (() => {
       const APP_ID = 'liwaa-store';
-      const APP_VERSION = '1.6.1';
+      const APP_VERSION = '1.7.0';
       const SCHEMA_VERSION = 1;
       const PAGE_SIZE = 24;
 
@@ -2250,6 +2250,7 @@
       const IDB_NAME = 'LiwaaStoreDB_v2';
       const IDB_VERSION = 1;
       const CATALOG_KEYS = ['liwaa_settings', 'liwaa_banners', 'liwaa_categories', 'liwaa_products'];
+      const PRODUCT_IMAGES_BUCKET = 'product-images';
       const LOCAL_PREF_KEYS = { THEME: 'liwaa_local_theme', CART: 'liwaa_local_cart', SEEDED: 'liwaa_local_seeded_v1' };
 
       let dbPromise = null;
@@ -2561,7 +2562,7 @@
         } finally { isSyncing = false; }
       }
 
-      function compressImage(file, maxDim = 720, quality = 0.72) {
+      function renderImageToCanvas(file, maxDim = 1080) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
@@ -2576,15 +2577,63 @@
               }
               const canvas = document.createElement('canvas');
               canvas.width = width; canvas.height = height;
-              canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-              let out = canvas.toDataURL('image/webp', quality);
-              if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', quality);
-              resolve(out);
+              const ctx = canvas.getContext('2d');
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas);
             };
             img.src = evt.target.result;
           };
           reader.readAsDataURL(file);
         });
+      }
+
+      async function compressImage(file, maxDim = 850, quality = 0.78) {
+        const canvas = await renderImageToCanvas(file, maxDim);
+        let out = canvas.toDataURL('image/webp', quality);
+        if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', quality);
+        return out;
+      }
+
+      async function compressImageToBlob(file, maxDim = 1080, quality = 0.82) {
+        const canvas = await renderImageToCanvas(file, maxDim);
+        const toBlob = (mime) => new Promise((res) => canvas.toBlob((b) => res(b), mime, quality));
+        let blob = await toBlob('image/webp');
+        let mimeType = 'image/webp', ext = 'webp';
+        if (!blob || blob.type !== 'image/webp') {
+          blob = await toBlob('image/jpeg');
+          mimeType = 'image/jpeg'; ext = 'jpg';
+        }
+        if (!blob) throw new Error('تعذر ضغط الصورة');
+        return { blob, mimeType, ext, sizeKB: Math.max(1, Math.round(blob.size / 1024)) };
+      }
+
+      async function uploadProductImage(file) {
+        const { blob, mimeType, ext, sizeKB } = await compressImageToBlob(file, 1080, 0.82);
+        if (navigator.onLine && supabaseClient && isAdminAuthenticated()) {
+          try {
+            const filePath = `prod_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+            const { error } = await withTimeout(
+              supabaseClient.storage.from(PRODUCT_IMAGES_BUCKET).upload(filePath, blob, {
+                contentType: mimeType,
+                cacheControl: '31536000',
+                upsert: false
+              }),
+              15000
+            );
+            if (error) throw error;
+            const { data } = supabaseClient.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(filePath);
+            if (data && data.publicUrl) {
+              return { url: data.publicUrl, storage: 'cloud', sizeKB };
+            }
+          } catch (err) {
+            SecurityModule.logEvent('storage', err.message || 'Storage upload failed', 'warn');
+          }
+        }
+        const fallbackDataUrl = await compressImage(file, 850, 0.78);
+        const fallbackKB = Math.max(1, Math.round((fallbackDataUrl.length * 0.75) / 1024));
+        return { url: fallbackDataUrl, storage: 'local', sizeKB: fallbackKB };
       }
 
       async function getStorageEstimate() {
@@ -2624,7 +2673,7 @@
       return {
         LOCAL_PREF_KEYS, requestPersistence, refreshSession, isAdminAuthenticated, getAdminEmail,
         signInAdmin, signOutAdmin, getLocalPref, setLocalPref, clearLocalIDB,
-        getCollection, saveCollection, insertPublicOrder, adminHardDeleteOrders, syncAll, mergeRecords, compressImage,
+        getCollection, saveCollection, insertPublicOrder, adminHardDeleteOrders, syncAll, mergeRecords, compressImage, uploadProductImage,
         getStorageEstimate, buildBackupEnvelope, parseAndValidateBackup
       };
     })();
@@ -4515,8 +4564,24 @@
       }
       async function handleSingleImageUpload(e) {
         const file = e.target.files && e.target.files[0]; if (!file) return;
-        try { currentEditingImage = await RepositoryModule.compressImage(file, 720, 0.72); renderImagePreview(); UIService.showToast({ message: 'تم ضغط الصورة بنجاح' }); }
-        catch (err) { UIService.showToast({ message: err.message, isError: true }); }
+        const saveBtn = document.getElementById('btnSaveProduct');
+        const prevBtnText = saveBtn ? saveBtn.textContent : '';
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'جاري رفع الصورة...'; }
+        try {
+          UIService.showToast({ message: 'جاري تجهيز ورفع الصورة...' });
+          const res = await RepositoryModule.uploadProductImage(file);
+          currentEditingImage = res.url;
+          renderImagePreview();
+          if (res.storage === 'cloud') {
+            UIService.showToast({ message: `تم رفع الصورة بدقة عالية (${res.sizeKB} KB)` });
+          } else {
+            UIService.showToast({ message: `تم حفظ الصورة محلياً (${res.sizeKB} KB)` });
+          }
+        } catch (err) {
+          UIService.showToast({ message: err.message || 'تعذر تجهيز الصورة', isError: true });
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = prevBtnText || (editingProductId ? 'حفظ التعديلات' : 'حفظ الجهاز'); }
+        }
       }
       function renderImagePreview() {
         const box = document.getElementById('adminImgPreviewBox'); const imgElem = document.getElementById('adminImgPreviewElem');
