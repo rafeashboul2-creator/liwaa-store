@@ -1,11 +1,12 @@
 'use strict';
 
-const CACHE_NAME = 'liwaa-store-v1.8.0';
+const CACHE_NAME = 'liwaa-store-v2.0.0';
 const IMG_CACHE_NAME = 'liwaa-store-images-v1';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './shared/core.js',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png'
@@ -22,7 +23,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== CACHE_NAME && k !== IMG_CACHE_NAME)
+          .filter((k) => k.startsWith('liwaa-store-v') && k !== CACHE_NAME)
           .map((k) => caches.delete(k))
       )
     ).then(() => self.clients.claim())
@@ -40,6 +41,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.includes('/admin')) return;
 
   // Supabase Storage public product images: cache-first for instant repeat loads
   if (url.hostname.endsWith('supabase.co')) {
