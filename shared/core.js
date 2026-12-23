@@ -83,7 +83,7 @@
      ========================================================================= */
   const SchemaModule = (() => {
     const APP_ID = 'liwaa-store';
-    const APP_VERSION = '2.0.0';
+    const APP_VERSION = '2.0.1';
     const SCHEMA_VERSION = 1;
     const PAGE_SIZE = 24;
 
