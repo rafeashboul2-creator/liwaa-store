@@ -939,6 +939,83 @@
       font-size: 0.8rem;
       font-weight: 800;
     }
+    .admin-install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fef3c7;
+      flex-shrink: 0;
+    }
+    .admin-install-banner.show { display: flex; }
+    .admin-install-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .admin-install-banner-text img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .admin-install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .admin-install-cta {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .admin-install-cta:active { transform: scale(0.96); }
+    .admin-install-dismiss {
+      width: 36px;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-gate-install-btn {
+      display: none;
+      margin-top: 10px;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 10px;
+      border: none;
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .admin-gate-install-btn.show { display: inline-flex; }
   </style>
 </head>
 <body>
@@ -959,7 +1036,7 @@
         <img src="./icon-192.png" alt="إدارة المتجر" class="admin-gate-logo">
         <h1>إدارة المتجر</h1>
         <p>لوحة تحكم محلات لواء الدين للأجهزة الكهربائية</p>
-        <span class="admin-version-pill num" id="adminLoginVersion">v2.0.0</span>
+        <span class="admin-version-pill num" id="adminLoginVersion">v2.0.2</span>
       </div>
       <div class="form-group-sm">
         <label>البريد الإلكتروني (Supabase)</label>
@@ -971,6 +1048,10 @@
         <div id="adminLoginError" class="inline-err"></div>
       </div>
       <button type="button" id="btnAdminLoginSubmit" class="btn-primary btn-full" onclick="App.admin.submitAuthLogin()">تسجيل الدخول</button>
+      <button type="button" id="btnLoginInstallApp" class="admin-gate-install-btn" onclick="App.promptInstall()">
+        <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>تثبيت تطبيق «إدارة المتجر»</span>
+      </button>
       <a href="../" target="_blank" rel="noopener noreferrer" class="admin-gate-store-link">
         <span>معاينة متجر الزبائن</span>
         <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -986,7 +1067,7 @@
           <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span id="adminHeaderTitle">إدارة الطلبات</span>
         </div>
-        <div class="admin-top-sub">إدارة المتجر • <span id="adminTopVersion" class="num">v2.0.0</span></div>
+        <div class="admin-top-sub">إدارة المتجر • <span id="adminTopVersion" class="num">v2.0.2</span></div>
       </div>
       <div class="admin-top-actions">
         <button type="button" class="admin-top-btn" onclick="App.triggerManualSync()" title="مزامنة الآن" aria-label="مزامنة الآن">
@@ -996,6 +1077,22 @@
           <span>معاينة المتجر</span>
           <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         </a>
+      </div>
+    </div>
+
+    <div id="adminInstallBanner" class="admin-install-banner" role="region" aria-label="تثبيت تطبيق الإدارة">
+      <div class="admin-install-banner-text">
+        <img src="./icon-192.png" alt="">
+        <span>ثبّت «إدارة المتجر» كتطبيق مستقل</span>
+      </div>
+      <div class="admin-install-banner-actions">
+        <button type="button" id="btnAdminInstallApp" class="admin-install-cta" onclick="App.promptInstall()">
+          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>تثبيت الآن</span>
+        </button>
+        <button type="button" class="admin-install-dismiss" onclick="App.dismissInstallBanner()" aria-label="إخفاء">
+          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
     </div>
 
@@ -2407,10 +2504,62 @@
         if (confirmResolver) { const fn = confirmResolver; confirmResolver = null; fn(Boolean(answer)); }
       }
 
+      let deferredInstallPrompt = null;
+      function isStandaloneMode() {
+        return Boolean(
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+        );
+      }
+      function setInstallUiVisible(show) {
+        const shouldShow = Boolean(show) && !isStandaloneMode();
+        const banner = document.getElementById('adminInstallBanner');
+        const loginBtn = document.getElementById('btnLoginInstallApp');
+        if (banner) banner.classList.toggle('show', shouldShow);
+        if (loginBtn) loginBtn.classList.toggle('show', shouldShow);
+      }
+      function dismissInstallBanner() {
+        const banner = document.getElementById('adminInstallBanner');
+        if (banner) banner.classList.remove('show');
+      }
+      async function promptInstall() {
+        if (!deferredInstallPrompt) {
+          UIService.showToast({ message: 'خيار التثبيت المباشر غير متاح حالياً في هذا المتصفح', isError: true });
+          return;
+        }
+        const evt = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await evt.prompt();
+          const choice = await evt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            setInstallUiVisible(false);
+            UIService.showToast({ message: 'تم بدء تثبيت تطبيق «إدارة المتجر»' });
+          } else {
+            UIService.showToast({ message: 'تم إلغاء التثبيت' });
+          }
+        } catch (err) {
+          SecurityModule.logEvent('admin-install', err.message || 'Install prompt failed', 'warn');
+          UIService.showToast({ message: 'تعذر فتح نافذة التثبيت التلقائية', isError: true });
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        setInstallUiVisible(true);
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        setInstallUiVisible(false);
+        UIService.showToast({ message: 'تم تثبيت تطبيق «إدارة المتجر» بنجاح!' });
+      });
+
       return {
         admin: AdminUI, ui: UIService, init, resetLocalCacheOnly, triggerManualSync,
         triggerUndo: () => Store.actions.triggerUndo(),
-        openModal, closeModal, confirmDialog, resolveConfirm, applyPwaUpdate
+        openModal, closeModal, confirmDialog, resolveConfirm, applyPwaUpdate,
+        promptInstall, dismissInstallBanner
       };
     })();
 
