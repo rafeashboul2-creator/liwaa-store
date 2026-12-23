@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://tdwyarezmhubgbkvgnfx.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self';">
+  <title>إدارة المتجر — محلات لواء الدين</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/core.js"></script>
+  <style>
+    :root {
+      --bg-base: #f5f6f8;
+      --surface: #ffffff;
+      --surface-soft: #eef1f6;
+      --text-main: #141824;
+      --text-muted: #5c667a;
+      --border-color: #dde3ec;
+      --primary: #1b2865;
+      --primary-soft: rgba(27, 40, 101, 0.08);
+      --accent-red: #dc2626;
+      --accent-dark-red: #b91c1c;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(20, 24, 36, 0.05);
+      --shadow-md: 0 10px 28px rgba(20, 24, 36, 0.14);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --primary-contrast: #ffffff;
+      --accent-cool: #0284c7;
+      --accent-cool-soft: rgba(2, 132, 199, 0.14);
+      --accent-heat: #e11d48;
+      --accent-heat-soft: rgba(225, 29, 72, 0.14);
+      --accent-energy: #d97706;
+      --accent-energy-soft: rgba(245, 158, 11, 0.22);
+      --sticky-cats-top: 96px;
+    }
+    body.dark-mode {
+      --bg-base: #111318;
+      --surface: #1b1f27;
+      --surface-soft: #252b36;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #2f3746;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --primary-contrast: #111318;
+      --accent-cool: #38bdf8;
+      --accent-cool-soft: rgba(56, 189, 248, 0.18);
+      --accent-heat: #fb7185;
+      --accent-heat-soft: rgba(251, 113, 133, 0.18);
+      --accent-energy: #fbbf24;
+      --accent-energy-soft: rgba(251, 191, 36, 0.22);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.18);
+      --success-text: #6ee7b7;
+      --danger-bg: rgba(220, 38, 38, 0.18);
+      --danger-text: #fca5a5;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-text: #fcd34d;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+    html, body { overscroll-behavior: none; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+    }
+    body.app-hidden .promo-marquee-track { animation-play-state: paused !important; }
+    .num { font-variant-numeric: tabular-nums; }
+    button, a, .top-promo-bar, header { user-select: none; }
+    input, textarea { user-select: text; }
+    .ltr-input { direction: ltr; text-align: right; }
+
+    .ui-ico {
+      width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: inline-block; vertical-align: middle;
+    }
+    .ui-ico-sm { width: 15px; height: 15px; }
+    .ui-ico-lg { width: 22px; height: 22px; }
+
+    .search-clear-btn { display: none; background: var(--surface-soft); border: none; color: var(--text-muted); width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; cursor: pointer; }
+    /* Functional 3-Accent SVG Classes (shared across Storefront, Product Fallbacks & Admin) */
+    .card-svg-icon svg .acc-cool, .product-img-box svg .acc-cool, .detail-hero-box svg .acc-cool, #iconPreviewBox svg .acc-cool, .admin-cat-svg svg .acc-cool { stroke: var(--accent-cool) !important; }
+    .card-svg-icon svg .acc-cool-fill, .product-img-box svg .acc-cool-fill, .detail-hero-box svg .acc-cool-fill, #iconPreviewBox svg .acc-cool-fill, .admin-cat-svg svg .acc-cool-fill { stroke: var(--accent-cool) !important; fill: var(--accent-cool-soft) !important; }
+    .card-svg-icon svg .acc-soft-cool, .product-img-box svg .acc-soft-cool, .detail-hero-box svg .acc-soft-cool, #iconPreviewBox svg .acc-soft-cool, .admin-cat-svg svg .acc-soft-cool { fill: var(--accent-cool-soft) !important; }
+    .card-svg-icon svg .acc-dot-cool, .product-img-box svg .acc-dot-cool, .detail-hero-box svg .acc-dot-cool, #iconPreviewBox svg .acc-dot-cool, .admin-cat-svg svg .acc-dot-cool { stroke: var(--accent-cool) !important; fill: var(--accent-cool) !important; }
+
+    .card-svg-icon svg .acc-heat, .product-img-box svg .acc-heat, .detail-hero-box svg .acc-heat, #iconPreviewBox svg .acc-heat, .admin-cat-svg svg .acc-heat { stroke: var(--accent-heat) !important; }
+    .card-svg-icon svg .acc-heat-fill, .product-img-box svg .acc-heat-fill, .detail-hero-box svg .acc-heat-fill, #iconPreviewBox svg .acc-heat-fill, .admin-cat-svg svg .acc-heat-fill { stroke: var(--accent-heat) !important; fill: var(--accent-heat-soft) !important; }
+    .card-svg-icon svg .acc-soft-heat, .product-img-box svg .acc-soft-heat, .detail-hero-box svg .acc-soft-heat, #iconPreviewBox svg .acc-soft-heat, .admin-cat-svg svg .acc-soft-heat { fill: var(--accent-heat-soft) !important; }
+    .card-svg-icon svg .acc-dot-heat, .product-img-box svg .acc-dot-heat, .detail-hero-box svg .acc-dot-heat, #iconPreviewBox svg .acc-dot-heat, .admin-cat-svg svg .acc-dot-heat { stroke: var(--accent-heat) !important; fill: var(--accent-heat) !important; }
+
+    .card-svg-icon svg .acc-energy, .product-img-box svg .acc-energy, .detail-hero-box svg .acc-energy, #iconPreviewBox svg .acc-energy, .admin-cat-svg svg .acc-energy { stroke: var(--accent-energy) !important; }
+    .card-svg-icon svg .acc-energy-fill, .product-img-box svg .acc-energy-fill, .detail-hero-box svg .acc-energy-fill, #iconPreviewBox svg .acc-energy-fill, .admin-cat-svg svg .acc-energy-fill { stroke: var(--accent-energy) !important; fill: var(--accent-energy-soft) !important; }
+    .card-svg-icon svg .acc-soft-energy, .product-img-box svg .acc-soft-energy, .detail-hero-box svg .acc-soft-energy, #iconPreviewBox svg .acc-soft-energy, .admin-cat-svg svg .acc-soft-energy { fill: var(--accent-energy-soft) !important; }
+    .card-svg-icon svg .acc-dot-energy, .product-img-box svg .acc-dot-energy, .detail-hero-box svg .acc-dot-energy, #iconPreviewBox svg .acc-dot-energy, .admin-cat-svg svg .acc-dot-energy { stroke: var(--accent-energy) !important; fill: var(--accent-energy) !important; }
+
+    /* Modals */
+    .app-modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.74);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; touch-action: none;
+    }
+    .app-modal.dialog-layer { z-index: 350; }
+    .app-modal.recovery-layer { z-index: 500; background: rgba(15, 23, 42, 0.9); }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border-color); border-radius: 20px; width: 100%;
+      max-width: 480px; max-height: 88dvh; display: flex; flex-direction: column; overflow: hidden;
+      color: var(--text-main); box-shadow: var(--shadow-md); touch-action: auto; animation: modalIn 0.18s var(--ease);
+    }
+    .modal-box.compact { max-width: 390px; }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    .modal-head { background: var(--primary); color: #ffffff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    body.dark-mode .modal-head { background: #1e293b; border-bottom: 1px solid var(--border-color); }
+    .modal-head h3 { font-size: 0.98rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .modal-close-btn { background: rgba(255, 255, 255, 0.14); border: none; color: #ffffff; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Full-Screen Native Admin Workspace (v1.6.0) */
+    .app-modal.admin-fullscreen {
+      padding: 0;
+      background: var(--bg-base);
+      align-items: stretch;
+      justify-content: center;
+      z-index: 220;
+    }
+    .admin-shell {
+      width: 100%;
+      max-width: 560px;
+      height: 100dvh;
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .admin-top-bar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+    body.dark-mode .admin-top-bar {
+      background: #172038;
+      color: #eef2ff;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .admin-top-title-wrap { min-width: 0; }
+    .admin-top-title {
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .admin-top-sub {
+      font-size: 0.7rem;
+      opacity: 0.82;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .admin-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .admin-top-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease), background 0.15s;
+    }
+    .admin-top-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.24); }
+    .admin-scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 24px 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Admin Quick KPI Row */
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .admin-kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-kpi-val {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+    .admin-kpi-card.kpi-alert .admin-kpi-val { color: var(--accent-red); }
+    .admin-kpi-card.kpi-ok .admin-kpi-val { color: var(--success); }
+    .admin-kpi-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    /* Collapsible Add Forms & Diagnostics */
+    .admin-add-toggle-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--primary);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s var(--ease), background 0.15s;
+    }
+    .admin-add-toggle-btn:active { transform: scale(0.98); background: var(--primary-soft); }
+    .admin-add-toggle-btn.is-open {
+      border-style: solid;
+      background: var(--primary-soft);
+    }
+    .admin-collapsible-card { display: none; }
+    .admin-collapsible-card.is-open { display: block; }
+    .admin-details-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-details-card summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .admin-details-card summary::-webkit-details-marker { display: none; }
+    .admin-details-card[open] summary { margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+    .admin-details-chevron { transition: transform 0.2s var(--ease); color: var(--text-muted); }
+    .admin-details-card[open] .admin-details-chevron { transform: rotate(180deg); }
+
+    /* Fixed Bottom Navigation Bar */
+    .admin-bottom-nav {
+      background: var(--surface);
+      border-top: 1px solid var(--border-color);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 -2px 12px rgba(20, 24, 36, 0.06);
+    }
+    .admin-nav-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 52px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 800;
+      transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s;
+    }
+    .admin-nav-btn:active { transform: scale(0.95); }
+    .admin-nav-btn .nav-ico-pill {
+      width: 44px;
+      height: 28px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s var(--ease);
+    }
+    .admin-nav-btn.active { color: var(--primary); font-weight: 900; }
+    .admin-nav-btn.active .nav-ico-pill { background: var(--primary-soft); color: var(--primary); }
+    .admin-nav-badge {
+      display: none;
+      position: absolute;
+      top: 4px;
+      left: calc(50% - 20px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent-red);
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 900;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .admin-tabs { display: flex; background: var(--surface-soft); border-bottom: 1px solid var(--border-color); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; width: 100%; }
+    .admin-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 0 0 auto; height: 46px; padding: 0 14px; border: none; border-bottom: 3px solid transparent; background: transparent; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--surface); }
+    .modal-body-scroll { padding: 16px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+    .admin-card-section { background: var(--surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .admin-card-section h4 { font-size: 0.9rem; font-weight: 900; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+    .form-group-sm { margin-bottom: 12px; }
+    .form-group-sm label { display: block; font-size: 0.78rem; font-weight: 800; margin-bottom: 4px; color: var(--primary); }
+    .form-group-sm input, .form-group-sm select, .form-group-sm textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border-color); border-radius: 10px;
+      font-size: 0.86rem; font-weight: 700; outline: none; background: var(--surface-soft); color: var(--text-main); font-family: inherit;
+    }
+    .form-group-sm input:focus, .form-group-sm select:focus, .form-group-sm textarea:focus { border-color: var(--primary); }
+    .inline-err { color: var(--accent-red); font-size: 0.74rem; font-weight: 800; margin-top: 4px; display: none; }
+    .field-hint { font-size: 0.7rem; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+
+    .btn-primary, .btn-success, .btn-danger, .btn-neutral {
+      height: 44px; padding: 0 16px; border-radius: 10px; border: none; font-size: 0.84rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s var(--ease);
+    }
+    .btn-primary:active, .btn-success:active, .btn-danger:active, .btn-neutral:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    body.dark-mode .btn-primary { color: #0f172a; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-danger { background: var(--accent-red); color: #ffffff; }
+    .btn-neutral { background: var(--surface-soft); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-full { width: 100%; }
+
+    .item-crud-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 0.82rem; font-weight: 700; gap: 8px; }
+    .crud-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .crud-icon-btn { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--surface-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .crud-icon-btn.edit { color: var(--primary); }
+    .crud-icon-btn.del { color: var(--accent-red); }
+
+    .qty-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--surface-soft); color: var(--text-main); font-size: 1.05rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .full-specs-list { list-style-type: none; padding: 0; margin: 10px 0; }
+    .full-specs-list li { position: relative; padding-right: 18px; margin-bottom: 6px; font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
+    .full-specs-list li::before { content: "•"; position: absolute; right: 0; color: var(--accent-red); font-weight: bold; font-size: 1.1rem; }
+    .admin-img-preview-box { position: relative; width: 96px; height: 96px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); margin-top: 8px; display: none; }
+    .admin-img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+    .admin-img-preview-del { position: absolute; top: 4px; right: 4px; background: var(--accent-red); color: #ffffff; border: none; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .storage-pill { font-size: 0.74rem; color: var(--text-muted); background: var(--surface-soft); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border-color); }
+
+    .diag-log-box {
+      max-height: 150px; overflow-y: auto; background: var(--surface-soft); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 8px 10px; font-size: 0.72rem; direction: ltr; text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-muted); margin-bottom: 10px;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* Toast */
+    #cart-toast {
+      visibility: hidden; min-width: 260px; max-width: 92vw; background-color: #065f46; color: #ffffff;
+      border-radius: 12px; padding: 12px 16px; position: fixed; z-index: 9999; left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+      font-size: 0.84rem; font-weight: 800; box-shadow: var(--shadow-md); opacity: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transition: opacity 0.2s var(--ease), visibility 0.2s;
+    }
+    #cart-toast.error { background-color: #991b1b; }
+    #cart-toast.show { visibility: visible; opacity: 1; }
+    .toast-undo-btn { background: rgba(255, 255, 255, 0.2); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 8px; height: 34px; padding: 0 12px; font-size: 0.78rem; font-weight: 900; cursor: pointer; white-space: nowrap; display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .promo-marquee-track, .skeleton-card, .modal-box { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    /* Layer 6: Safe PWA Update Banner */
+    #pwaUpdateBanner {
+      display: none;
+      position: fixed;
+      top: calc(44px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 450;
+      width: min(92vw, 420px);
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    #pwaUpdateBanner.show { display: flex; }
+    .pwa-update-btn {
+      background: #ffffff;
+      color: #1b2865;
+      border: none;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #iconPreviewBox {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+    }
+    #iconPreviewBox svg {
+      width: 34px;
+      height: 34px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #offlineNoticeBar {
+      display: none;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    #offlineNoticeBar.show { display: block; }
+    .order-filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .order-filter-pill {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .order-filter-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .admin-filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .admin-search-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0 10px;
+      height: 42px;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+    .admin-search-wrap:focus-within { border-color: var(--primary); }
+    .admin-search-wrap input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      height: 100%;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .admin-filter-select {
+      height: 42px;
+      max-width: 132px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      outline: none;
+      flex-shrink: 0;
+    }
+    .admin-count-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: auto;
+    }
+
+    .dup-warn-banner {
+      display: none;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .dup-badge {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    .admin-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .admin-cat-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 6px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.15s var(--ease), border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+      cursor: pointer;
+    }
+    .admin-cat-card.is-moving {
+      border-color: var(--accent-red);
+      background: var(--danger-bg);
+      transform: scale(0.97);
+    }
+    .admin-cat-card.is-target-hint {
+      border-style: dashed;
+      border-color: var(--primary);
+    }
+    .admin-cat-card .cat-cnt {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+    }
+    .admin-cat-card .cat-dup-pill {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      font-size: 0.6rem;
+      font-weight: 900;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+    .admin-cat-card .admin-cat-svg svg {
+      width: 36px;
+      height: 36px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      margin-top: 8px;
+    }
+    .admin-cat-card .admin-cat-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 5px 0 7px 0;
+      line-height: 1.25;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-cat-card-btns {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+      justify-content: center;
+    }
+    .admin-cat-mini-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .admin-cat-mini-btn.edit { color: var(--primary); }
+    .admin-cat-mini-btn.del { color: var(--accent-red); }
+    .reorder-helper-bar {
+      display: none;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .reorder-helper-bar.show { display: block; }
+    .reorder-helper-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .reorder-helper-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .reorder-mini-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex: 1;
+      white-space: nowrap;
+    }
+    .reorder-mini-btn.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    body.dark-mode .reorder-mini-btn.primary { color: #0f172a; }
+
+    .offer-duration-badge {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      width: fit-content;
+    }
+    .quick-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .quick-chip-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .quick-chip-btn:active { transform: scale(0.96); }
+    .quick-chip-btn.clear-chip { color: var(--accent-red); border-color: var(--danger-bg); }
+    .quick-paste-box {
+      background: var(--primary-soft);
+      border: 1.5px dashed var(--primary);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 14px;
+    }
+    .quick-paste-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .quick-paste-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .quick-paste-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .quick-paste-actions .btn-primary {
+      flex: 1 1 180px;
+      min-height: 44px;
+      height: 44px;
+      font-size: 0.78rem;
+      padding: 0 12px;
+    }
+    .quick-paste-actions .btn-neutral {
+      min-height: 44px;
+      height: 44px;
+      font-size: 0.74rem;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+    .quick-paste-wrap {
+      display: none;
+      margin-top: 9px;
+    }
+    .quick-paste-wrap.is-open { display: block; }
+    .quick-paste-wrap textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    .quick-paste-wrap textarea:focus { border-color: var(--primary); }
+    .quick-paste-wrap-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .quick-paste-status {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+    .quick-paste-status.is-ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .quick-paste-status.is-err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--accent-red);
+    }
+    .quick-paste-status.is-info {
+      display: block;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--border-color);
+    }
+
+
+    /* Standalone Admin App Shell Overrides (v2.0.0) */
+    html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+    #adminShellView {
+      display: none;
+      width: 100%;
+      height: 100dvh;
+      height: 100vh;
+    }
+    .admin-top-bar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 2px solid rgba(245, 158, 11, 0.45);
+    }
+    body.dark-mode .admin-top-bar {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 2px solid rgba(245, 158, 11, 0.4);
+    }
+    .admin-top-title svg { color: #f59e0b; }
+    a.admin-top-btn { text-decoration: none; }
+    .admin-preview-btn {
+      background: rgba(245, 158, 11, 0.2) !important;
+      border: 1px solid rgba(245, 158, 11, 0.55) !important;
+      color: #fef3c7 !important;
+    }
+    .admin-preview-btn:active { background: rgba(245, 158, 11, 0.34) !important; }
+
+    /* Standalone Boot & Login Views */
+    .admin-gate-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 65%);
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .admin-boot-card {
+      text-align: center;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-gate-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+    }
+    .admin-login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 22px 18px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .admin-login-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 18px;
+      gap: 6px;
+    }
+    .admin-login-head h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+    .admin-login-head p {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .admin-version-pill {
+      display: inline-block;
+      margin-top: 2px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .admin-gate-store-link {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-soft);
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Standalone Boot Check -->
+  <div id="adminBootView" class="admin-gate-screen" style="display:flex;">
+    <div class="admin-boot-card">
+      <img src="./icon-192.png" alt="إدارة المتجر" class="admin-gate-logo">
+      <div style="font-size:1.05rem; font-weight:900;">إدارة المتجر</div>
+      <div style="font-size:0.78rem; color:#cbd5e1; font-weight:700;">جاري التحقق من جلسة الإدارة...</div>
+    </div>
+  </div>
+
+  <!-- Standalone Fullscreen Login Gate -->
+  <div id="adminLoginGate" class="admin-gate-screen">
+    <div class="admin-login-card">
+      <div class="admin-login-head">
+        <img src="./icon-192.png" alt="إدارة المتجر" class="admin-gate-logo">
+        <h1>إدارة المتجر</h1>
+        <p>لوحة تحكم محلات لواء الدين للأجهزة الكهربائية</p>
+        <span class="admin-version-pill num" id="adminLoginVersion">v2.0.0</span>
+      </div>
+      <div class="form-group-sm">
+        <label>البريد الإلكتروني (Supabase)</label>
+        <input type="email" inputmode="email" autocomplete="username" class="ltr-input" id="adminEmailInput" placeholder="admin@example.com">
+      </div>
+      <div class="form-group-sm">
+        <label>كلمة المرور</label>
+        <input type="password" autocomplete="current-password" class="ltr-input" id="adminPasswordInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') App.admin.submitAuthLogin()">
+        <div id="adminLoginError" class="inline-err"></div>
+      </div>
+      <button type="button" id="btnAdminLoginSubmit" class="btn-primary btn-full" onclick="App.admin.submitAuthLogin()">تسجيل الدخول</button>
+      <a href="../" target="_blank" rel="noopener noreferrer" class="admin-gate-store-link">
+        <span>معاينة متجر الزبائن</span>
+        <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Standalone Fullscreen Admin Workspace -->
+  <div class="admin-shell" id="adminShellView">
+    <div class="admin-top-bar">
+      <div class="admin-top-title-wrap">
+        <div class="admin-top-title">
+          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span id="adminHeaderTitle">إدارة الطلبات</span>
+        </div>
+        <div class="admin-top-sub">إدارة المتجر • <span id="adminTopVersion" class="num">v2.0.0</span></div>
+      </div>
+      <div class="admin-top-actions">
+        <button type="button" class="admin-top-btn" onclick="App.triggerManualSync()" title="مزامنة الآن" aria-label="مزامنة الآن">
+          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <a href="../" target="_blank" rel="noopener noreferrer" id="btnPreviewStore" class="admin-top-btn admin-preview-btn" aria-label="معاينة المتجر">
+          <span>معاينة المتجر</span>
+          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div id="offlineNoticeBar">أنت تعمل حالياً في الوضع أوفلاين — التعديلات تُحفظ محلياً وستُزامن فور عودة الإنترنت</div>
+
+      <div class="admin-scroll-body" id="adminScrollBody">
+        <!-- Tab 1: Orders + Quick KPIs -->
+        <div id="tabOrders" class="admin-tab-content">
+          <div class="admin-kpi-grid">
+            <div class="admin-kpi-card kpi-alert">
+              <div class="admin-kpi-val num" id="kpiNewOrders">0</div>
+              <div class="admin-kpi-lbl">طلبات جديدة</div>
+            </div>
+            <div class="admin-kpi-card kpi-ok">
+              <div class="admin-kpi-val num" id="kpiAvailProds">0</div>
+              <div class="admin-kpi-lbl">أجهزة متوفرة</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-val num" id="kpiActiveOffers">0</div>
+              <div class="admin-kpi-lbl">عروض فعّالة</div>
+            </div>
+          </div>
+
+          <div class="admin-card-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+              <h4 style="margin:0;">سجل الطلبات</h4>
+              <button type="button" id="btnArchiveAllOrders" class="btn-danger" style="height:36px; padding:0 12px; font-size:0.75rem; white-space:nowrap; flex-shrink:0;" onclick="App.admin.archiveAllOrders()">
+                <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                <span>أرشفة الكل</span>
+              </button>
+              <button type="button" id="btnPurgeArchivedOrders" class="btn-danger" style="display:none; height:36px; padding:0 12px; font-size:0.75rem; white-space:nowrap; flex-shrink:0;" onclick="App.admin.purgeAllArchivedOrders()">
+                <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                <span>حذف المؤرشف نهائياً</span>
+              </button>
+            </div>
+            <div class="order-filter-bar">
+              <button type="button" id="btnOrdersActive" class="order-filter-pill active" onclick="App.admin.setOrderViewMode('active')">الطلبات النشطة</button>
+              <button type="button" id="btnOrdersArchived" class="order-filter-pill" onclick="App.admin.setOrderViewMode('archived')">الطلبات المؤرشفة</button>
+            </div>
+            <div class="admin-filter-row">
+              <div class="admin-search-wrap">
+                <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="admOrderSearch" placeholder="ابحث بالاسم، الهاتف، رقم الطلب، أو الجهاز..." oninput="App.admin.handleAdminOrderSearch(this.value)">
+                <button type="button" id="admOrderSearchClear" class="search-clear-btn" onclick="App.admin.clearAdminOrderSearch()" aria-label="مسح البحث">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="adminOrdersList"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Products (Collapsible Add Form + Immediate Product List) -->
+        <div id="tabProducts" class="admin-tab-content" style="display:none;">
+          <button type="button" id="btnToggleProdForm" class="admin-add-toggle-btn" onclick="App.admin.toggleProdForm()">
+            <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="btnToggleProdFormText">إضافة جهاز جديد</span>
+          </button>
+
+          <div id="prodFormCard" class="admin-card-section admin-collapsible-card">
+            <h4 id="prodFormTitle">إضافة أو تعديل جهاز</h4>
+            <div class="quick-paste-box" id="quickPasteBox">
+              <div class="quick-paste-head">
+                <span class="quick-paste-title">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>تعبئة سريعة بلصقة واحدة</span>
+                </span>
+              </div>
+              <div class="quick-paste-actions">
+                <button type="button" id="btnSmartPaste" class="btn-primary" onclick="App.admin.pasteProductFromClipboard()">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+                  <span>لصق وتعبئة تلقائية</span>
+                </button>
+                <button type="button" id="btnToggleManualPaste" class="btn-neutral" onclick="App.admin.toggleQuickPasteArea()">لصق يدوي</button>
+              </div>
+              <div id="admQuickPasteWrap" class="quick-paste-wrap">
+                <textarea id="admQuickPasteInput" rows="3" placeholder="الصق نص الجهاز من محادثة التجهيز هنا، وسيتوزع تلقائياً على الخانات..." onpaste="App.admin.handleQuickPasteEvent(event)"></textarea>
+                <div class="quick-paste-wrap-actions">
+                  <button type="button" class="btn-primary" style="flex:1; height:36px; font-size:0.75rem;" onclick="App.admin.applyQuickPasteFromBox()">توزيع على الخانات</button>
+                  <button type="button" class="btn-neutral" style="height:36px; font-size:0.75rem; padding:0 12px;" onclick="App.admin.clearQuickPasteBox()">مسح</button>
+                </div>
+              </div>
+              <div id="quickPasteStatus" class="quick-paste-status" role="status" aria-live="polite"></div>
+            </div>
+            <div class="form-group-sm">
+              <label>اسم الجهاز</label>
+              <input type="text" id="admProdName" placeholder="مثلاً: مكيف سامكس 1.5 طن انفرتر" oninput="App.admin.autoDetectProductCategory()">
+              <div id="errProdName" class="inline-err"></div>
+            </div>
+            <div class="form-group-sm">
+              <label>القسم</label>
+              <select id="admProdCatSelect" onchange="App.admin.markProdCatManual()"></select>
+              <div id="prodAutoCatHint" class="field-hint" style="color:var(--success); display:none;"></div>
+            </div>
+            <div class="form-group-sm">
+              <label>الماركة / الشركة</label>
+              <input type="text" id="admProdBrand" placeholder="مثلاً: SAMIX, Samsung, LG">
+            </div>
+            <div class="form-group-sm">
+              <label>حالة التوفر بالمحل</label>
+              <select id="admProdStock">
+                <option value="available">متوفر بالمحل فوراً</option>
+                <option value="out">غير متوفر حالياً (نفدت الكمية)</option>
+              </select>
+            </div>
+            <div class="form-group-sm">
+              <label>شارة كفاءة الطاقة (اختياري)</label>
+              <select id="admProdEnergy">
+                <option value="">بدون شارة</option>
+                <option value="A+++ Inverter">A+++ Inverter (توفير فائق)</option>
+                <option value="A++ Inverter">A++ Inverter</option>
+                <option value="A+ Inverter">A+ Inverter</option>
+                <option value="A++">A++</option>
+                <option value="A+">A+</option>
+                <option value="A">A</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <div class="form-group-sm" style="flex:1;">
+                <label style="color:var(--text-muted);">السعر الأصلي (قبل الخصم)</label>
+                <input type="text" inputmode="decimal" class="ltr-input" id="admProdOldPrice" placeholder="540">
+                <div class="field-hint">اختياري — يظهر مشطوباً</div>
+              </div>
+              <div class="form-group-sm" style="flex:1;">
+                <label style="color:var(--accent-red);">السعر النهائي (د.أ)</label>
+                <input type="text" inputmode="decimal" class="ltr-input" id="admProdPrice" placeholder="425">
+                <div class="field-hint">إلزامي</div>
+              </div>
+            </div>
+            <div id="errProdPrice" class="inline-err" style="margin-top:-6px; margin-bottom:10px;"></div>
+            <div class="form-group-sm">
+              <label>نص مدة العرض (اختياري — يبقى ثابتاً حتى تزيله)</label>
+              <input type="text" id="admProdOfferLabel" maxlength="60" placeholder="مثلاً: العرض لمدة أسبوع، ليوم واحد، حتى نفاد الكمية...">
+              <div class="quick-chips-row">
+                <button type="button" class="quick-chip-btn" onclick="App.admin.setOfferLabelPreset('العرض لمدة أسبوع')">لمدة أسبوع</button>
+                <button type="button" class="quick-chip-btn" onclick="App.admin.setOfferLabelPreset('العرض لمدة 3 أيام')">لمدة 3 أيام</button>
+                <button type="button" class="quick-chip-btn" onclick="App.admin.setOfferLabelPreset('عرض اليوم فقط')">ليوم واحد</button>
+                <button type="button" class="quick-chip-btn" onclick="App.admin.setOfferLabelPreset('حتى نفاد الكمية')">حتى نفاد الكمية</button>
+                <button type="button" class="quick-chip-btn clear-chip" onclick="App.admin.setOfferLabelPreset('')">مسح</button>
+              </div>
+            </div>
+            <div class="form-group-sm">
+              <label>المواصفات المختصرة (على الكرت)</label>
+              <input type="text" id="admProdSpecs" placeholder="مثلاً: انفرتر موفر طاقة - كفالة 5 سنوات">
+            </div>
+            <div class="form-group-sm">
+              <label>المواصفات الكاملة (كل نقطة بسطر)</label>
+              <textarea id="admProdFullSpecs" rows="4" placeholder="شاشة رقمية LED&#10;توزيع هواء 4 اتجاهات&#10;كفالة 5 سنوات على الكومبريسور"></textarea>
+            </div>
+            <div class="form-group-sm">
+              <label>صورة الجهاز (تُضغط تلقائياً)</label>
+              <input type="file" id="admProdImgFile" accept="image/*" onchange="App.admin.handleSingleImageUpload(event)">
+              <div id="adminImgPreviewBox" class="admin-img-preview-box">
+                <img id="adminImgPreviewElem" src="" alt="معاينة">
+                <button type="button" class="admin-img-preview-del" onclick="App.admin.deleteSingleImagePreview()" title="حذف الصورة">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button type="button" id="btnSaveProduct" class="btn-success" style="flex:1;" onclick="App.admin.saveProduct()">حفظ الجهاز</button>
+              <button type="button" id="btnCancelProduct" class="btn-neutral" onclick="App.admin.resetProductForm()">إلغاء</button>
+            </div>
+          </div>
+
+          <div class="admin-card-section">
+            <h4 style="justify-content:space-between;">
+              <span>الأجهزة الحالية بالمحل</span>
+              <span id="admProdCountBadge" class="admin-count-badge num">0</span>
+            </h4>
+            <div class="admin-filter-row">
+              <div class="admin-search-wrap">
+                <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="admProdSearch" placeholder="ابحث بالاسم أو الماركة..." oninput="App.admin.handleAdminProdSearch(this.value)">
+                <button type="button" id="admProdSearchClear" class="search-clear-btn" onclick="App.admin.clearAdminProdFilter()" aria-label="مسح البحث">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <select id="admProdCatFilter" class="admin-filter-select" onchange="App.admin.handleAdminProdCatFilter(this.value)" aria-label="تصفية حسب القسم">
+                <option value="">كل الأقسام</option>
+              </select>
+            </div>
+            <div id="adminProdList"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Categories (Collapsible Add Form + 3-Column Drag Grid) -->
+        <div id="tabCategories" class="admin-tab-content" style="display:none;">
+          <button type="button" id="btnToggleCatForm" class="admin-add-toggle-btn" onclick="App.admin.toggleCatForm()">
+            <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="btnToggleCatFormText">إضافة قسم جديد</span>
+          </button>
+
+          <div id="catFormCard" class="admin-card-section admin-collapsible-card">
+            <h4 id="catFormTitle">إضافة أو تعديل قسم</h4>
+            <div class="form-group-sm">
+              <label>اسم القسم</label>
+              <input type="text" id="admNewCatName" placeholder="مثلاً: ثلاجات، جلايات، شاشات..." oninput="App.admin.autoDetectCatIcon()">
+              <div id="errCatName" class="inline-err"></div>
+            </div>
+            <div class="form-group-sm">
+              <label>الأيقونة</label>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <select id="admCatIconKey" onchange="App.admin.updateIconPreview()"></select>
+                <div id="iconPreviewBox" style="width:40px; height:40px; color:var(--primary); flex-shrink:0;"></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button type="button" id="btnSaveCategory" class="btn-success" style="flex:1;" onclick="App.admin.saveCategory()">حفظ القسم</button>
+              <button type="button" id="btnCancelCategory" class="btn-neutral" onclick="App.admin.resetCategoryForm()">إلغاء</button>
+            </div>
+          </div>
+
+          <div class="admin-card-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <h4 style="margin:0;">الأقسام المفعلة حالياً</h4>
+              <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">اضغط مطوّلاً للنقل والترتيب</span>
+            </div>
+            <div id="catDupBanner" class="dup-warn-banner"></div>
+            <div id="catReorderBar" class="reorder-helper-bar">
+              <div id="catReorderTitle" class="reorder-helper-title"></div>
+              <div class="reorder-helper-actions">
+                <button type="button" class="reorder-mini-btn primary" onclick="App.admin.moveSelectedCat('top')">أول قسم</button>
+                <button type="button" class="reorder-mini-btn" onclick="App.admin.moveSelectedCat('prev')">تقديم ▲</button>
+                <button type="button" class="reorder-mini-btn" onclick="App.admin.moveSelectedCat('next')">تأخير ▼</button>
+                <button type="button" class="reorder-mini-btn" onclick="App.admin.cancelCatReorder()">تم</button>
+              </div>
+            </div>
+            <div id="adminCatList" class="admin-cat-grid"></div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Unified Store Settings, Banners, Backup & Collapsible Diagnostics -->
+        <div id="tabGeneral" class="admin-tab-content" style="display:none;">
+          <div class="admin-card-section">
+            <h4>حساب المدير والمزامنة السحابية</h4>
+            <div id="adminSessionPill" class="storage-pill">جاري التحقق من الجلسة...</div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <button type="button" id="adminSyncBtn" class="btn-primary" style="flex:1;" onclick="App.triggerManualSync()">مزامنة الآن</button>
+              <span id="adminSyncStatusBadge" class="sync-status-badge online" style="height:44px; padding:0 12px;"><span class="sync-dot"></span><span id="syncStatusText">متصل</span></span>
+            </div>
+            <button type="button" class="btn-danger btn-full" onclick="App.admin.logoutAdmin()">تسجيل الخروج من الإدارة</button>
+          </div>
+
+          <div class="admin-card-section">
+            <h4>معلومات المحل وأوقات الدوام</h4>
+            <div class="form-group-sm">
+              <label>اسم المحل</label>
+              <input type="text" id="admStoreName">
+            </div>
+            <div class="form-group-sm">
+              <label>أوقات الدوام الرسمي</label>
+              <input type="text" id="admStoreHours" placeholder="يومياً من 9:00 صباحاً حتى 10:00 مساءً">
+            </div>
+            <div class="form-group-sm">
+              <label>رقم الواتساب (بدون +)</label>
+              <input type="text" inputmode="numeric" class="ltr-input" id="admWaNumber" placeholder="962787295521">
+            </div>
+            <div class="form-group-sm">
+              <label>رقم الاتصال المباشر</label>
+              <input type="text" inputmode="tel" class="ltr-input" id="admPhoneNumber" placeholder="0787295521">
+            </div>
+            <button type="button" class="btn-primary btn-full" onclick="App.admin.saveGeneralSettings()">حفظ بيانات المحل</button>
+          </div>
+
+          <div class="admin-card-section">
+            <h4>نص الشريط الأحمر المتحرك علوياً</h4>
+            <div class="form-group-sm">
+              <label>النص الترويجي</label>
+              <input type="text" id="admPromoText">
+            </div>
+            <button type="button" class="btn-danger btn-full" onclick="App.admin.savePromoSettings()">تحديث الشريط المتحرك</button>
+          </div>
+
+          <details class="admin-details-card" id="bannerDetailsSection">
+            <summary>
+              <span>البنرات الإعلانية الرئيسية</span>
+              <svg class="ui-ico ui-ico-sm admin-details-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="form-group-sm">
+              <label>العنوان الرئيسي</label>
+              <input type="text" id="admNewBannerTitle" placeholder="مثلاً: عروض الصيف على المكيفات">
+              <div id="errBannerTitle" class="inline-err"></div>
+            </div>
+            <div class="form-group-sm">
+              <label>الوصف الفرعي</label>
+              <input type="text" id="admNewBannerSub" placeholder="أحدث الأجهزة بأفضل الأسعار وكفالة حقيقية">
+            </div>
+            <div class="form-group-sm">
+              <label>ربط البنر بقسم عند الضغط عليه (اختياري)</label>
+              <select id="admNewBannerCatLink"></select>
+            </div>
+            <div class="form-group-sm">
+              <label>لون خلفية البنر</label>
+              <select id="admNewBannerGradient">
+                <option value="linear-gradient(135deg, #1b2865, #2b3b8c)">أزرق كلاسيك</option>
+                <option value="linear-gradient(135deg, #0f172a, #1e293b)">أسود ملكي</option>
+                <option value="linear-gradient(135deg, #dc2626, #991b1b)">أحمر مميز</option>
+                <option value="linear-gradient(135deg, #065f46, #047857)">أخضر زمردي</option>
+                <option value="linear-gradient(135deg, #7c3aed, #4c1d95)">بنفسجي ملكي</option>
+              </select>
+            </div>
+            <input type="hidden" id="admEditBannerId" value="">
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+              <button type="button" id="btnSaveBanner" class="btn-success" style="flex:1;" onclick="App.admin.saveBanner()">إضافة البنر للمعرض</button>
+              <button type="button" id="btnCancelBannerEdit" class="btn-neutral" style="display:none;" onclick="App.admin.resetBannerForm()">إلغاء</button>
+            </div>
+            <h4 style="margin-top:4px; margin-bottom:8px; font-size:0.82rem;">البنرات المفعلة حالياً</h4>
+            <div id="adminBannerList"></div>
+          </details>
+
+          <div class="admin-card-section">
+            <h4>النسخ الاحتياطي والاسترجاع الذكي</h4>
+            <div id="storageStatsBox" class="storage-pill">جاري فحص حالة التخزين...</div>
+            <p style="font-size:0.76rem; color:var(--text-muted); margin-bottom:12px; font-weight:700;">
+              الاستيراد يعتمد الدمج الذكي حسب أحدث تعديل، ويدعم النسخ القديمة والجديدة دون مسح شغلك الأحدث.
+            </p>
+            <button type="button" class="btn-primary btn-full" style="margin-bottom:10px;" onclick="App.admin.exportBackup()">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>تصدير نسخة احتياطية (JSON)</span>
+            </button>
+            <label class="btn-neutral btn-full" style="border-style:dashed; border-color:var(--primary); color:var(--primary);">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>استيراد ودمج نسخة احتياطية (JSON)</span>
+              <input type="file" id="admImportFile" accept=".json" onchange="App.admin.importBackup(event)" style="display:none;">
+            </label>
+          </div>
+
+          <details class="admin-details-card" id="diagDetailsSection">
+            <summary>
+              <span>سجل التشخيص المصغّر (آخر 50 حدثاً)</span>
+              <svg class="ui-ico ui-ico-sm admin-details-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div id="diagLogBox" class="diag-log-box">لا توجد أخطاء مسجلة.</div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-neutral" style="flex:1;" onclick="App.admin.copyDiagnostics()">نسخ السجل</button>
+              <button type="button" class="btn-danger" style="flex:1;" onclick="App.admin.clearDiagnostics()">مسح السجل</button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Fixed Bottom Navigation Bar (4 Native Tabs) -->
+      <nav class="admin-bottom-nav" aria-label="التنقل في لوحة التحكم">
+        <button type="button" class="admin-nav-btn active" data-tab="tabOrders" onclick="App.admin.switchTab('tabOrders', event)">
+          <span class="admin-nav-badge num" id="admOrdersNavBadge">0</span>
+          <span class="nav-ico-pill">
+            <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </span>
+          <span>الطلبات</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="tabProducts" onclick="App.admin.switchTab('tabProducts', event)">
+          <span class="nav-ico-pill">
+            <svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </span>
+          <span>الأجهزة</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="tabCategories" onclick="App.admin.switchTab('tabCategories', event)">
+          <span class="nav-ico-pill">
+            <svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>الأقسام</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="tabGeneral" onclick="App.admin.switchTab('tabGeneral', event)">
+          <span class="nav-ico-pill">
+            <svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          <span>المحل</span>
+        </button>
+      </nav>
+  </div>
+
+  <!-- In-App Dialog: Confirmation -->
+  <div class="app-modal dialog-layer" id="confirmDialogModal" onclick="App.resolveConfirm(false)">
+    <div class="modal-box compact" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="confirmDialogTitle">تأكيد العملية</h3>
+        <button type="button" class="modal-close-btn" onclick="App.resolveConfirm(false)" aria-label="إغلاق">
+          <svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div style="padding:16px;">
+        <p id="confirmDialogMsg" style="font-size:0.88rem; font-weight:700; margin-bottom:16px; color:var(--text-main);"></p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="confirmOkBtn" class="btn-danger" style="flex:1;" onclick="App.resolveConfirm(true)">تأكيد</button>
+          <button type="button" class="btn-neutral" style="flex:1;" onclick="App.resolveConfirm(false)">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Error Boundary & Safe Startup Recovery Card -->
+  <div class="app-modal recovery-layer" id="recoveryOverlay">
+    <div class="modal-box compact">
+      <div class="modal-head" style="background:var(--accent-red);">
+        <h3>وضع الإنقاذ والاستقرار</h3>
+      </div>
+      <div style="padding:16px;">
+        <p id="recoveryMessage" style="font-size:0.86rem; font-weight:700; margin-bottom:14px; color:var(--text-main);">
+          حدث خطأ غير متوقع أثناء التشغيل. يمكنك إعادة المحاولة أو تصدير نسخة طوارئ من بياناتك المحلية.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn-primary btn-full" onclick="location.reload()">إعادة المحاولة</button>
+          <button type="button" class="btn-neutral btn-full" onclick="App.admin.exportBackup()">تصدير نسخة طوارئ (JSON)</button>
+          <button type="button" class="btn-danger btn-full" onclick="App.resetLocalCacheOnly()">تنظيف الكاش المحلي وإعادة التحميل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 6: Safe PWA Update Prompt -->
+  <div id="pwaUpdateBanner" role="alert">
+    <span>يتوفر إصدار جديد لتطبيق الإدارة</span>
+    <button type="button" class="pwa-update-btn" onclick="App.applyPwaUpdate()">تحديث الآن</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="cart-toast" role="status" aria-live="polite">
+    <span id="toastMessage">تمت العملية بنجاح</span>
+    <button type="button" id="toastUndoBtn" class="toast-undo-btn" onclick="App.triggerUndo()">تراجع</button>
+  </div>
+
+  <script>
+    'use strict';
+
+    const { SecurityModule, SchemaModule, RepositoryModule, DomainLogic, Store } = window.LiwaaCore;
+
+    const UIService = (() => {
+      let toastTimer = null;
+      function showToast({ message, canUndo = false, isError = false }) {
+        const toast = document.getElementById('cart-toast');
+        const msgEl = document.getElementById('toastMessage');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = message;
+        toast.classList.toggle('error', Boolean(isError));
+        if (undoBtn) undoBtn.style.display = canUndo ? 'inline-block' : 'none';
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), canUndo ? 5500 : 3200);
+      }
+      function updateOfflineBar(status) {
+        const offBar = document.getElementById('offlineNoticeBar');
+        if (offBar) offBar.classList.toggle('show', status === 'offline' || !navigator.onLine);
+      }
+      return { showToast, updateOfflineBar };
+    })();
+
+    const AdminUI = (() => {
+      let editingProductId = null, editingCategoryId = null, currentEditingImage = null, orderViewMode = 'active', admProdSearchQ = '', admProdCatFilterId = '', admProdSearchTimer = null, prodCatManuallyChosen = false, admOrderSearchQ = '', admOrderSearchTimer = null, movingCatId = null, longPressTimer = null, suppressNextCatClick = false;
+
+      function isAdminOpen() { const v = document.getElementById('adminShellView'); return Boolean(v && v.style.display === 'flex'); }
+      function showLoginGate() {
+        const boot = document.getElementById('adminBootView'); if (boot) boot.style.display = 'none';
+        const shell = document.getElementById('adminShellView'); if (shell) shell.style.display = 'none';
+        const gate = document.getElementById('adminLoginGate'); if (gate) gate.style.display = 'flex';
+        const passEl = document.getElementById('adminPasswordInput'); if (passEl) passEl.value = '';
+        setInlineError('adminLoginError', '');
+        setTimeout(() => document.getElementById('adminEmailInput')?.focus(), 100);
+      }
+      function showWorkspace() {
+        const boot = document.getElementById('adminBootView'); if (boot) boot.style.display = 'none';
+        const gate = document.getElementById('adminLoginGate'); if (gate) gate.style.display = 'none';
+        const shell = document.getElementById('adminShellView'); if (shell) shell.style.display = 'flex';
+        switchTab('tabOrders');
+      }
+      function setInlineError(elId, msg) { const el = document.getElementById(elId); if (el) { el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; } }
+
+      function bindDelegatedAdminEvents() {
+        document.getElementById('adminProdList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]'); if (!btn) return;
+          if (btn.dataset.action === 'edit-prod') startEditProduct(btn.dataset.id);
+          else if (btn.dataset.action === 'del-prod') archiveProduct(btn.dataset.id);
+        });
+        const catBox = document.getElementById('adminCatList');
+        const cancelLongPress = () => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } };
+        catBox.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button[data-action]')) return;
+          const card = e.target.closest('.admin-cat-card[data-cat-id]');
+          if (!card) return;
+          cancelLongPress();
+          const cid = card.dataset.catId;
+          longPressTimer = setTimeout(() => {
+            longPressTimer = null;
+            suppressNextCatClick = true;
+            movingCatId = cid;
+            if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+            renderCatList();
+          }, 420);
+        });
+        catBox.addEventListener('pointermove', cancelLongPress, { passive: true });
+        catBox.addEventListener('pointerup', cancelLongPress);
+        catBox.addEventListener('pointercancel', cancelLongPress);
+        catBox.addEventListener('contextmenu', (e) => { if (e.target.closest('.admin-cat-card')) e.preventDefault(); });
+        catBox.addEventListener('click', async (e) => {
+          if (suppressNextCatClick) { suppressNextCatClick = false; return; }
+          const btn = e.target.closest('button[data-action]');
+          if (btn) {
+            cancelCatReorder();
+            if (btn.dataset.action === 'edit-cat') startEditCategory(btn.dataset.id);
+            else if (btn.dataset.action === 'del-cat') archiveCategory(btn.dataset.id);
+            return;
+          }
+          const card = e.target.closest('.admin-cat-card[data-cat-id]');
+          if (!card) return;
+          const targetId = card.dataset.catId;
+          if (movingCatId) {
+            if (movingCatId === targetId) { cancelCatReorder(); return; }
+            const orderedIds = DomainLogic.reorderCategoryIds(Store.selectors.getActiveCategories(), movingCatId, targetId);
+            movingCatId = null;
+            await Store.actions.reorderCategories(orderedIds);
+          }
+        });
+        document.getElementById('adminBannerList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          if (btn.dataset.action === 'edit-ban') startEditBanner(btn.dataset.id);
+          else if (btn.dataset.action === 'del-ban') archiveBanner(btn.dataset.id);
+        });
+        const ordersEl = document.getElementById('adminOrdersList');
+        ordersEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          if (btn.dataset.action === 'del-ord') archiveOrder(btn.dataset.id);
+          else if (btn.dataset.action === 'restore-ord') Store.actions.restoreOrder(btn.dataset.id);
+          else if (btn.dataset.action === 'hard-del-ord') hardDeleteOrder(btn.dataset.id);
+        });
+        ordersEl.addEventListener('change', (e) => { const sel = e.target.closest('select[data-order-status]'); if (sel) Store.actions.updateOrderStatus(sel.dataset.id, sel.value); });
+      }
+
+      async function attemptLogin() {
+        await RepositoryModule.refreshSession();
+        if (RepositoryModule.isAdminAuthenticated()) {
+          await loadValues();
+          showWorkspace();
+          Store.actions.syncWithCloud().then(() => { if (isAdminOpen()) loadValues(); });
+          return;
+        }
+        showLoginGate();
+      }
+
+      async function submitAuthLogin() {
+        setInlineError('adminLoginError', '');
+        const email = document.getElementById('adminEmailInput').value.trim();
+        const pass = document.getElementById('adminPasswordInput').value;
+        if (!email || !pass) return setInlineError('adminLoginError', 'يرجى إدخال البريد الإلكتروني وكلمة المرور.');
+        const btn = document.getElementById('btnAdminLoginSubmit');
+        btn.disabled = true; btn.textContent = 'جاري الدخول...';
+        try {
+          const res = await RepositoryModule.signInAdmin(email, pass);
+          if (!res.ok) return setInlineError('adminLoginError', res.error);
+          UIService.showToast({ message: 'تم تسجيل الدخول بنجاح — جاري تحميل الطلبات' });
+          await Store.actions.syncWithCloud();
+          await loadValues();
+          showWorkspace();
+        } finally {
+          btn.disabled = false; btn.textContent = 'تسجيل الدخول';
+        }
+      }
+
+      async function logoutAdmin() {
+        const ok = await App.confirmDialog('تسجيل الخروج', 'هل تريد تسجيل الخروج من لوحة إدارة المتجر؟');
+        if (!ok) return;
+        await RepositoryModule.signOutAdmin();
+        Store.actions.clearAdminOrdersFromMemory();
+        showLoginGate();
+        UIService.showToast({ message: 'تم تسجيل الخروج بنجاح' });
+      }
+
+      async function loadValues() {
+        const settings = Store.selectors.getSettings();
+        document.getElementById('admPromoText').value = settings.promoText;
+        document.getElementById('admStoreName').value = settings.storeName;
+        document.getElementById('admStoreHours').value = settings.storeHours;
+        document.getElementById('admWaNumber').value = settings.waNumber;
+        document.getElementById('admPhoneNumber').value = settings.phoneNumber;
+        const email = RepositoryModule.getAdminEmail();
+        document.getElementById('adminSessionPill').textContent = email ? `مسجل الدخول بحساب: ${email}` : 'الجلسة غير مفعلة';
+        renderAllAdminLists();
+        document.getElementById('storageStatsBox').textContent = await RepositoryModule.getStorageEstimate();
+        renderDiagnostics();
+      }
+
+      function renderDiagnostics() { const box = document.getElementById('diagLogBox'); if (box) box.textContent = SecurityModule.formatLogsText(); }
+      async function copyDiagnostics() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(SecurityModule.formatLogsText()); UIService.showToast({ message: 'تم نسخ سجل التشخيص' }); }
+          else UIService.showToast({ message: 'النسخ التلقائي غير مدعوم', isError: true });
+        } catch (_) { UIService.showToast({ message: 'تعذر النسخ', isError: true }); }
+      }
+      function clearDiagnostics() { SecurityModule.clearLogs(); renderDiagnostics(); UIService.showToast({ message: 'تم مسح سجل التشخيص' }); }
+
+      const ADMIN_TAB_TITLES = {
+        tabOrders: 'إدارة الطلبات',
+        tabProducts: 'إدارة الأجهزة',
+        tabCategories: 'إدارة الأقسام',
+        tabGeneral: 'إعدادات المحل'
+      };
+
+      function updateAdminKpis() {
+        const activeOrders = Store.selectors.getActiveOrders();
+        const newOrdersCount = activeOrders.filter(o => o.status === 'new').length;
+        const activeProds = Store.selectors.getActiveProducts();
+        const availProdsCount = activeProds.filter(p => p.stockStatus !== 'out').length;
+        const activeOffersCount = activeProds.filter(p =>
+          p.stockStatus !== 'out' &&
+          ((Number.isInteger(p.oldPriceFils) && p.oldPriceFils > p.priceFils) || Boolean(p.offerLabel && String(p.offerLabel).trim() !== ''))
+        ).length;
+
+        const elNew = document.getElementById('kpiNewOrders');
+        const elAvail = document.getElementById('kpiAvailProds');
+        const elOffers = document.getElementById('kpiActiveOffers');
+        const navBadge = document.getElementById('admOrdersNavBadge');
+        if (elNew) elNew.textContent = String(newOrdersCount);
+        if (elAvail) elAvail.textContent = String(availProdsCount);
+        if (elOffers) elOffers.textContent = String(activeOffersCount);
+        if (navBadge) {
+          navBadge.textContent = newOrdersCount > 99 ? '99+' : String(newOrdersCount);
+          navBadge.style.display = newOrdersCount > 0 ? 'inline-flex' : 'none';
+        }
+      }
+
+      function setProdFormOpen(open) {
+        const card = document.getElementById('prodFormCard');
+        const btn = document.getElementById('btnToggleProdForm');
+        const txt = document.getElementById('btnToggleProdFormText');
+        if (!card || !btn) return;
+        card.classList.toggle('is-open', Boolean(open));
+        btn.classList.toggle('is-open', Boolean(open));
+        if (txt) txt.textContent = open ? 'إخفاء نموذج الجهاز' : 'إضافة جهاز جديد';
+      }
+
+      function toggleProdForm() {
+        const card = document.getElementById('prodFormCard');
+        const isOpen = card && card.classList.contains('is-open');
+        if (isOpen) resetProductForm();
+        else { setProdFormOpen(true); document.getElementById('admProdName')?.focus(); }
+      }
+
+      function setCatFormOpen(open) {
+        const card = document.getElementById('catFormCard');
+        const btn = document.getElementById('btnToggleCatForm');
+        const txt = document.getElementById('btnToggleCatFormText');
+        if (!card || !btn) return;
+        card.classList.toggle('is-open', Boolean(open));
+        btn.classList.toggle('is-open', Boolean(open));
+        if (txt) txt.textContent = open ? 'إخفاء نموذج القسم' : 'إضافة قسم جديد';
+      }
+
+      function toggleCatForm() {
+        const card = document.getElementById('catFormCard');
+        const isOpen = card && card.classList.contains('is-open');
+        if (isOpen) resetCategoryForm();
+        else { setCatFormOpen(true); document.getElementById('admNewCatName')?.focus(); }
+      }
+
+      function renderAllAdminLists() { updateAdminKpis(); renderOrdersList(); populateBannerCatSelect(); renderBannerList(); renderCatList(); renderProdList(); populateCatSelectForProducts(); }
+      function switchTab(tabId, evt) {
+        document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        document.querySelectorAll('.admin-tab-content').forEach(c => c.style.display = 'none');
+        const target = document.getElementById(tabId);
+        if (target) target.style.display = 'block';
+        const hdr = document.getElementById('adminHeaderTitle');
+        if (hdr) hdr.textContent = ADMIN_TAB_TITLES[tabId] || 'لوحة تحكم المتجر';
+        const scrollBody = document.getElementById('adminScrollBody');
+        if (scrollBody) scrollBody.scrollTop = 0;
+        if (tabId === 'tabOrders') { updateAdminKpis(); renderOrdersList(); }
+        if (tabId === 'tabGeneral') { RepositoryModule.getStorageEstimate().then(t => { document.getElementById('storageStatsBox').textContent = t; }); renderDiagnostics(); }
+      }
+
+      function exportBackup() {
+        const envelope = RepositoryModule.buildBackupEnvelope(Store.selectors.getRawDomain());
+        const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url;
+        a.download = `liwaa_store_backup_v${SchemaModule.APP_VERSION}_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        UIService.showToast({ message: 'تم تصدير النسخة الاحتياطية' });
+      }
+      function importBackup(e) {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+          try {
+            const incoming = RepositoryModule.parseAndValidateBackup(evt.target.result);
+            if (!(await App.confirmDialog('استيراد نسخة احتياطية', 'سيتم دمج النسخة الاحتياطية بذكاء مع بياناتك الحالية حسب أحدث تعديل. هل تريد المتابعة؟'))) return;
+            await Store.actions.importBackupMerge(incoming);
+            await loadValues();
+          } catch (err) { SecurityModule.logEvent('backup', err.message); UIService.showToast({ message: `فشل الاستيراد: ${err.message}`, isError: true }); }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      }
+
+      function setOrderViewMode(mode) {
+        orderViewMode = mode === 'archived' ? 'archived' : 'active';
+        document.getElementById('btnOrdersActive').classList.toggle('active', orderViewMode === 'active');
+        document.getElementById('btnOrdersArchived').classList.toggle('active', orderViewMode === 'archived');
+        renderOrdersList();
+      }
+
+      function handleAdminOrderSearch(val) {
+        clearTimeout(admOrderSearchTimer);
+        const clr = document.getElementById('admOrderSearchClear');
+        if (clr) clr.style.display = val.trim() ? 'inline-flex' : 'none';
+        admOrderSearchTimer = setTimeout(() => {
+          admOrderSearchQ = String(val || '').trim();
+          renderOrdersList();
+        }, 150);
+      }
+
+      function clearAdminOrderSearch() {
+        admOrderSearchQ = '';
+        const inp = document.getElementById('admOrderSearch'); if (inp) inp.value = '';
+        const clr = document.getElementById('admOrderSearchClear'); if (clr) clr.style.display = 'none';
+        renderOrdersList();
+      }
+
+      async function hardDeleteOrder(orderId) {
+        if (await App.confirmDialog('حذف نهائي للطلب', 'سيتم مسح هذا الطلب نهائياً من السحابة ولا يمكن استعادته. هل أنت متأكد؟')) {
+          await Store.actions.permanentlyDeleteOrder(orderId);
+        }
+      }
+
+      async function purgeAllArchivedOrders() {
+        const count = Store.selectors.getArchivedOrders().length;
+        if (count === 0) return;
+        if (await App.confirmDialog('حذف جميع المؤرشف نهائياً', `سيتم مسح ${count} طلب مؤرشف نهائياً من قاعدة البيانات ولا يمكن التراجع. هل تريد المتابعة؟`)) {
+          await Store.actions.purgeAllArchivedOrders();
+        }
+      }
+
+      function renderOrdersList() {
+        const box = document.getElementById('adminOrdersList');
+        const activeOrders = Store.selectors.getActiveOrders();
+        const archivedOrders = Store.selectors.getArchivedOrders();
+        const btnAct = document.getElementById('btnOrdersActive');
+        const btnArch = document.getElementById('btnOrdersArchived');
+        const btnArchiveAll = document.getElementById('btnArchiveAllOrders');
+        const btnPurge = document.getElementById('btnPurgeArchivedOrders');
+        if (btnAct) btnAct.textContent = `الطلبات النشطة (${activeOrders.length})`;
+        if (btnArch) btnArch.textContent = `المؤرشفة (${archivedOrders.length})`;
+        if (btnArchiveAll) btnArchiveAll.style.display = (orderViewMode === 'active' && activeOrders.length > 0) ? 'inline-flex' : 'none';
+        if (btnPurge) btnPurge.style.display = (orderViewMode === 'archived' && archivedOrders.length > 0) ? 'inline-flex' : 'none';
+
+        const baseList = orderViewMode === 'archived' ? archivedOrders : activeOrders;
+        const ordersList = DomainLogic.filterOrders(baseList, admOrderSearchQ);
+        box.innerHTML = '';
+        if (baseList.length === 0) {
+          box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px; font-weight:700; font-size:0.84rem;">${orderViewMode === 'archived' ? 'لا توجد طلبات مؤرشفة' : 'لا توجد طلبات نشطة حالياً'}</div>`;
+          return;
+        }
+        if (ordersList.length === 0) {
+          box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:18px 8px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:8px;"><span>لا توجد طلبات مطابقة للبحث</span><button type="button" class="btn-neutral" style="height:36px; font-size:0.78rem;" onclick="App.admin.clearAdminOrderSearch()">مسح البحث</button></div>`;
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        ordersList.forEach(order => {
+          const card = document.createElement('div');
+          card.style.cssText = 'background:var(--surface-soft); border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:10px; font-size:0.82rem;';
+          const safeId = SchemaModule.escapeHTML(order.id);
+          const safePhoneHref = SecurityModule.sanitizeUrl(`tel:${order.customerPhone}`) || '#';
+          const actionsHtml = orderViewMode === 'archived'
+            ? `<button type="button" class="btn-primary" style="height:36px; padding:0 12px; font-size:0.76rem;" data-action="restore-ord" data-id="${safeId}">استعادة</button>
+               <button type="button" class="crud-icon-btn del" data-action="hard-del-ord" data-id="${safeId}" title="حذف نهائي">${SchemaModule.UI_ICONS.trash}</button>`
+            : `<select data-order-status="1" data-id="${safeId}" style="height:36px; padding:0 8px; border-radius:8px; font-size:0.76rem; font-weight:800; background:var(--surface); color:var(--text-main); border:1px solid var(--border-color);">
+                 ${Object.entries(SchemaModule.ORDER_STATUS_LABELS).map(([k, lbl]) => `<option value="${k}" ${order.status === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+               </select>
+               <button type="button" class="crud-icon-btn del" data-action="del-ord" data-id="${safeId}" title="أرشفة">${SchemaModule.UI_ICONS.trash}</button>`;
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:8px; margin-bottom:8px; gap:8px;">
+              <div>
+                <strong class="num" style="color:var(--accent-red); font-size:0.86rem;">#${SchemaModule.escapeHTML(order.orderCode)}</strong>
+                <div style="color:var(--text-muted); font-size:0.72rem;">${SchemaModule.escapeHTML(new Date(order.createdAt).toLocaleString('ar-JO'))}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                ${actionsHtml}
+              </div>
+            </div>
+            <div style="margin-bottom:6px;">
+              <div><strong>الزبون:</strong> ${SchemaModule.escapeHTML(order.customerName)}</div>
+              <div><strong>العنوان:</strong> ${SchemaModule.escapeHTML(order.customerAddress)}</div>
+              <div><strong>الهاتف:</strong> <a href="${safePhoneHref}" style="color:var(--primary); font-weight:800;">${SchemaModule.escapeHTML(order.customerPhone)}</a></div>
+            </div>
+            <div style="border-top:1px dashed var(--border-color); padding-top:6px;">
+              <strong style="color:var(--primary);">الأجهزة المطلوبة:</strong>
+              <ul style="list-style:none; padding:0; margin:4px 0;">
+                ${order.items.map(it => `<li style="display:flex; justify-content:space-between; color:var(--text-muted);"><span>• ${SchemaModule.escapeHTML(it.productNameSnapshot)} (×${it.quantity})</span><span class="num">${SchemaModule.filsToJodString(it.lineTotalFils)} د.أ</span></li>`).join('')}
+              </ul>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border-color); padding-top:6px; margin-top:6px; font-weight:900;">
+              <span>المجموع الكلي:</span><span class="num" style="color:var(--accent-red);">${SchemaModule.filsToJodString(order.totalFils)} د.أ</span>
+            </div>`;
+          frag.appendChild(card);
+        });
+        box.appendChild(frag);
+      }
+
+      function populateIconDropdown() {
+        const sel = document.getElementById('admCatIconKey'); sel.innerHTML = '';
+        Object.keys(SchemaModule.SVG_LIBRARY).forEach(key => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = SchemaModule.ICON_LABELS[key] || key;
+          sel.appendChild(opt);
+        });
+        updateIconPreview();
+      }
+      function autoDetectCatIcon() {
+        const val = document.getElementById('admNewCatName').value;
+        document.getElementById('admCatIconKey').value = DomainLogic.detectCategoryIconKey(val);
+        updateIconPreview();
+        const dup = DomainLogic.findMatchingCategory(val, Store.selectors.getActiveCategories(), editingCategoryId);
+        setInlineError('errCatName', dup ? `تنبيه: هذا القسم موجود مسبقاً باسم "${dup.name}"` : '');
+      }
+      function updateIconPreview() { document.getElementById('iconPreviewBox').innerHTML = SchemaModule.SVG_LIBRARY[document.getElementById('admCatIconKey').value] || SchemaModule.SVG_LIBRARY.oven; }
+
+      async function saveCategory() {
+        setInlineError('errCatName', '');
+        const res = await Store.actions.saveCategory({ name: document.getElementById('admNewCatName').value, iconKey: document.getElementById('admCatIconKey').value }, editingCategoryId);
+        if (!res.ok && res.error) return setInlineError('errCatName', res.error);
+        resetCategoryForm();
+      }
+      function startEditCategory(catId) {
+        const cat = Store.selectors.getActiveCategories().find(c => c.id === catId); if (!cat) return;
+        editingCategoryId = cat.id;
+        document.getElementById('admNewCatName').value = cat.name; document.getElementById('admCatIconKey').value = cat.iconKey || 'oven';
+        updateIconPreview();
+        document.getElementById('catFormTitle').textContent = 'تعديل القسم الحالي'; document.getElementById('btnSaveCategory').textContent = 'حفظ التعديلات';
+        setCatFormOpen(true);
+        document.getElementById('adminScrollBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function resetCategoryForm() {
+        editingCategoryId = null; document.getElementById('admNewCatName').value = ''; setInlineError('errCatName', '');
+        document.getElementById('catFormTitle').textContent = 'إضافة أو تعديل قسم'; document.getElementById('btnSaveCategory').textContent = 'حفظ القسم';
+        setCatFormOpen(false);
+      }
+      function cancelCatReorder() {
+        movingCatId = null;
+        renderCatList();
+      }
+
+      async function moveSelectedCat(step) {
+        if (!movingCatId) return;
+        const cats = Store.selectors.getActiveCategories();
+        const orderedIds = DomainLogic.moveCategoryIdByStep(cats, movingCatId, step);
+        await Store.actions.reorderCategories(orderedIds);
+      }
+
+      function renderCatList() {
+        const box = document.getElementById('adminCatList'); box.innerHTML = '';
+        const cats = Store.selectors.getActiveCategories();
+        const dupIds = DomainLogic.findDuplicateCategoryIds(cats);
+        const dupBanner = document.getElementById('catDupBanner');
+        if (dupBanner) {
+          if (dupIds.size > 0) {
+            dupBanner.textContent = `تنبيه: تم اكتشاف ${dupIds.size} أقسام مكررة أو متشابهة — مميزة بشارة "مكرر" أدناه.`;
+            dupBanner.style.display = 'block';
+          } else {
+            dupBanner.style.display = 'none';
+          }
+        }
+
+        const reorderBar = document.getElementById('catReorderBar');
+        const reorderTitle = document.getElementById('catReorderTitle');
+        const movingCat = movingCatId ? cats.find(c => c.id === movingCatId) : null;
+        if (!movingCat) movingCatId = null;
+        if (reorderBar && reorderTitle) {
+          if (movingCat) {
+            reorderTitle.textContent = `نقل قسم "${movingCat.name}" — اضغط على أي قسم آخر لنقله لمكانه، أو استخدم الأزرار:`;
+            reorderBar.classList.add('show');
+          } else {
+            reorderBar.classList.remove('show');
+          }
+        }
+
+        const frag = document.createDocumentFragment();
+        cats.forEach(cat => {
+          const safeId = SchemaModule.escapeHTML(cat.id);
+          const svgCode = SchemaModule.SVG_LIBRARY[cat.iconKey] || SchemaModule.SVG_LIBRARY.oven;
+          const cnt = Store.selectors.getProductCountByCategory(cat.id);
+          const isMoving = movingCatId === cat.id;
+          const isTargetHint = Boolean(movingCatId && !isMoving);
+          const card = document.createElement('div');
+          card.className = `admin-cat-card${isMoving ? ' is-moving' : ''}${isTargetHint ? ' is-target-hint' : ''}`;
+          card.dataset.catId = cat.id;
+          card.innerHTML = `
+            <span class="cat-cnt num">${cnt}</span>
+            ${dupIds.has(cat.id) ? '<span class="cat-dup-pill">مكرر</span>' : ''}
+            <div class="admin-cat-svg">${svgCode}</div>
+            <div class="admin-cat-name">${SchemaModule.escapeHTML(cat.name)}</div>
+            <div class="admin-cat-card-btns">
+              <button type="button" class="admin-cat-mini-btn edit" data-action="edit-cat" data-id="${safeId}" title="تعديل">${SchemaModule.UI_ICONS.edit}</button>
+              <button type="button" class="admin-cat-mini-btn del" data-action="del-cat" data-id="${safeId}" title="حذف">${SchemaModule.UI_ICONS.trash}</button>
+            </div>`;
+          frag.appendChild(card);
+        });
+        box.appendChild(frag);
+      }
+      async function archiveCategory(catId) {
+        const count = Store.selectors.getProductCountByCategory(catId);
+        if (count > 0) return UIService.showToast({ message: `لا يمكن حذف القسم: يحتوي على ${count} جهاز نشط.`, isError: true });
+        if (await App.confirmDialog('أرشفة القسم', 'هل أنت متأكد من أرشفة هذا القسم؟')) await Store.actions.archiveCategory(catId);
+      }
+      function populateCatSelectForProducts() {
+        const cats = Store.selectors.getActiveCategories();
+        const sel = document.getElementById('admProdCatSelect'); const prev = sel.value; sel.innerHTML = '';
+        cats.forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.textContent = c.name; sel.appendChild(opt); });
+        if (prev) sel.value = prev;
+
+        const filtSel = document.getElementById('admProdCatFilter');
+        if (filtSel) {
+          const prevF = admProdCatFilterId;
+          filtSel.innerHTML = '<option value="">كل الأقسام</option>';
+          cats.forEach(c => {
+            const count = Store.selectors.getProductCountByCategory(c.id);
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = count > 0 ? `${c.name} (${count})` : c.name;
+            filtSel.appendChild(opt);
+          });
+          filtSel.value = cats.some(c => c.id === prevF) ? prevF : '';
+          admProdCatFilterId = filtSel.value;
+        }
+      }
+
+      function handleAdminProdSearch(val) {
+        clearTimeout(admProdSearchTimer);
+        const clearBtn = document.getElementById('admProdSearchClear');
+        if (clearBtn) clearBtn.style.display = val.trim() ? 'inline-flex' : 'none';
+        admProdSearchTimer = setTimeout(() => {
+          admProdSearchQ = String(val || '').trim();
+          renderProdList();
+        }, 150);
+      }
+
+      function handleAdminProdCatFilter(catId) {
+        admProdCatFilterId = catId || '';
+        renderProdList();
+      }
+
+      function clearAdminProdFilter() {
+        admProdSearchQ = '';
+        admProdCatFilterId = '';
+        const inp = document.getElementById('admProdSearch'); if (inp) inp.value = '';
+        const clr = document.getElementById('admProdSearchClear'); if (clr) clr.style.display = 'none';
+        const sel = document.getElementById('admProdCatFilter'); if (sel) sel.value = '';
+        renderProdList();
+      }
+      async function handleSingleImageUpload(e) {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const saveBtn = document.getElementById('btnSaveProduct');
+        const prevBtnText = saveBtn ? saveBtn.textContent : '';
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'جاري رفع الصورة...'; }
+        try {
+          UIService.showToast({ message: 'جاري تجهيز ورفع الصورة...' });
+          const res = await RepositoryModule.uploadProductImage(file);
+          currentEditingImage = res.url;
+          renderImagePreview();
+          if (res.storage === 'cloud') {
+            UIService.showToast({ message: `تم رفع الصورة بدقة عالية (${res.sizeKB} KB)` });
+          } else {
+            UIService.showToast({ message: `تم حفظ الصورة محلياً (${res.sizeKB} KB)` });
+          }
+        } catch (err) {
+          UIService.showToast({ message: err.message || 'تعذر تجهيز الصورة', isError: true });
+        } finally {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = prevBtnText || (editingProductId ? 'حفظ التعديلات' : 'حفظ الجهاز'); }
+        }
+      }
+      function renderImagePreview() {
+        const box = document.getElementById('adminImgPreviewBox'); const imgElem = document.getElementById('adminImgPreviewElem');
+        if (currentEditingImage) { imgElem.src = currentEditingImage; box.style.display = 'block'; } else { imgElem.src = ''; box.style.display = 'none'; }
+      }
+      function deleteSingleImagePreview() { currentEditingImage = null; document.getElementById('admProdImgFile').value = ''; renderImagePreview(); }
+      function setOfferLabelPreset(text) { const el = document.getElementById('admProdOfferLabel'); if (el) el.value = text || ''; }
+      async function saveProduct() {
+        setInlineError('errProdName', ''); setInlineError('errProdPrice', '');
+        const res = await Store.actions.saveProduct({
+          name: document.getElementById('admProdName').value, categoryId: document.getElementById('admProdCatSelect').value,
+          brand: document.getElementById('admProdBrand').value, stockStatus: document.getElementById('admProdStock').value,
+          energyLabel: document.getElementById('admProdEnergy').value, offerLabel: document.getElementById('admProdOfferLabel').value, priceInput: document.getElementById('admProdPrice').value,
+          oldPriceInput: document.getElementById('admProdOldPrice').value, shortSpecs: document.getElementById('admProdSpecs').value,
+          fullSpecs: document.getElementById('admProdFullSpecs').value, imageUrl: currentEditingImage
+        }, editingProductId);
+        if (!res.ok && res.error) return setInlineError(res.field === 'price' ? 'errProdPrice' : 'errProdName', res.error);
+        resetProductForm();
+      }
+      function markProdCatManual() {
+        prodCatManuallyChosen = true;
+        const hint = document.getElementById('prodAutoCatHint');
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+      }
+
+      function autoDetectProductCategory() {
+        if (editingProductId || prodCatManuallyChosen) return;
+        const raw = document.getElementById('admProdName').value;
+        const match = DomainLogic.detectProductCategory(raw, Store.selectors.getActiveCategories());
+        const hint = document.getElementById('prodAutoCatHint');
+        if (match) {
+          document.getElementById('admProdCatSelect').value = match.categoryId;
+          if (hint) { hint.textContent = `تم اختيار القسم تلقائياً: ${match.categoryName}`; hint.style.display = 'block'; }
+        } else if (hint) {
+          hint.textContent = ''; hint.style.display = 'none';
+        }
+      }
+
+      function setQuickPasteStatus(message, type = 'info') {
+        const el = document.getElementById('quickPasteStatus');
+        if (!el) return;
+        el.textContent = message || '';
+        el.className = message ? `quick-paste-status is-${type}` : 'quick-paste-status';
+      }
+
+      function toggleQuickPasteArea(forceOpen) {
+        const wrap = document.getElementById('admQuickPasteWrap');
+        const btn = document.getElementById('btnToggleManualPaste');
+        const input = document.getElementById('admQuickPasteInput');
+        if (!wrap) return;
+        const nextOpen = (typeof forceOpen === 'boolean') ? forceOpen : !wrap.classList.contains('is-open');
+        wrap.classList.toggle('is-open', nextOpen);
+        if (btn) btn.textContent = nextOpen ? 'إخفاء الصندوق' : 'لصق يدوي';
+        if (nextOpen && input) input.focus();
+      }
+
+      function resetQuickPasteUI() {
+        const input = document.getElementById('admQuickPasteInput');
+        if (input) input.value = '';
+        toggleQuickPasteArea(false);
+        setQuickPasteStatus('');
+      }
+
+      function clearQuickPasteBox() {
+        const input = document.getElementById('admQuickPasteInput');
+        if (input) input.value = '';
+        setQuickPasteStatus('');
+        input?.focus();
+      }
+
+      function applyQuickProductText(rawText) {
+        const res = DomainLogic.parseQuickProductText(rawText, Store.selectors.getActiveCategories());
+        if (!res.ok) {
+          setQuickPasteStatus(res.error || 'تعذر قراءة بيانات الجهاز من النص.', 'err');
+          return false;
+        }
+        const d = res.data;
+        if (d.name) { document.getElementById('admProdName').value = d.name; setInlineError('errProdName', ''); }
+        if (d.brand) document.getElementById('admProdBrand').value = d.brand;
+        if (d.shortSpecs) document.getElementById('admProdSpecs').value = d.shortSpecs;
+        if (d.fullSpecs) document.getElementById('admProdFullSpecs').value = d.fullSpecs;
+        if (d.price !== undefined) { document.getElementById('admProdPrice').value = d.price; setInlineError('errProdPrice', ''); }
+        if (d.oldPrice !== undefined) document.getElementById('admProdOldPrice').value = d.oldPrice;
+        if (d.energyLabel) document.getElementById('admProdEnergy').value = d.energyLabel;
+        if (d.stockStatus) document.getElementById('admProdStock').value = d.stockStatus;
+        if (d.offerLabel) document.getElementById('admProdOfferLabel').value = d.offerLabel;
+
+        let appliedCategoryName = '';
+        const catHint = document.getElementById('prodAutoCatHint');
+        if (d.categoryId) {
+          if (d.categoryExplicit) {
+            document.getElementById('admProdCatSelect').value = d.categoryId;
+            prodCatManuallyChosen = true;
+            appliedCategoryName = d.categoryName;
+            if (catHint) { catHint.textContent = `تم اختيار القسم من النص: ${d.categoryName}`; catHint.style.display = 'block'; }
+          } else if (!editingProductId && !prodCatManuallyChosen) {
+            document.getElementById('admProdCatSelect').value = d.categoryId;
+            appliedCategoryName = d.categoryName;
+            if (catHint) { catHint.textContent = `تم اختيار القسم تلقائياً: ${d.categoryName}`; catHint.style.display = 'block'; }
+          }
+        } else if (d.name) {
+          autoDetectProductCategory();
+        }
+
+        const FIELD_LABELS = {
+          name: 'الاسم', brand: 'الماركة', shortSpecs: 'المواصفات المختصرة',
+          fullSpecs: 'المواصفات الكاملة', price: 'السعر', oldPrice: 'السعر قبل الخصم',
+          energyLabel: 'شارة الطاقة', stockStatus: 'التوفر', offerLabel: 'مدة العرض'
+        };
+        const labels = res.filledFields.map(k => FIELD_LABELS[k]).filter(Boolean);
+        const missing = [];
+        if (!currentEditingImage) missing.push('الصورة');
+        if (!document.getElementById('admProdPrice').value.trim()) missing.push('السعر');
+
+        const countText = labels.length === 1 ? 'خانة واحدة' : (labels.length === 2 ? 'خانتين' : `${labels.length} خانات`);
+        const catPart = appliedCategoryName ? ` + القسم (${appliedCategoryName})` : '';
+        const remPart = missing.length > 0 ? ` — بقي عليك: ${missing.join(' و')}` : ' — جاهز للحفظ!';
+        setQuickPasteStatus(`تم تعبئة ${countText} (${labels.join('، ')})${catPart}${remPart}`, 'ok');
+
+        const input = document.getElementById('admQuickPasteInput');
+        if (input) input.value = '';
+        toggleQuickPasteArea(false);
+        UIService.showToast({ message: `تم تعبئة ${countText} تلقائياً` });
+
+        if (currentEditingImage && !document.getElementById('admProdPrice').value.trim()) {
+          document.getElementById('admProdPrice')?.focus();
+        }
+        return true;
+      }
+
+      async function pasteProductFromClipboard() {
+        setQuickPasteStatus('');
+        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          try {
+            const clipText = await navigator.clipboard.readText();
+            if (!clipText || !clipText.trim()) {
+              setQuickPasteStatus('الحافظة فارغة — انسخ بيانات الجهاز من محادثة التجهيز أولاً ثم اضغط الزر.', 'err');
+              return;
+            }
+            applyQuickProductText(clipText);
+            return;
+          } catch (_) {
+            // Permission denied or blocked on this browser/WebView — open fallback box smoothly
+          }
+        }
+        toggleQuickPasteArea(true);
+        setQuickPasteStatus('المتصفح لم يسمح بالقراءة التلقائية — اضغط مطوّلاً داخل الصندوق واختر لصق، وسيتوزع النص فوراً.', 'info');
+      }
+
+      function handleQuickPasteEvent(event) {
+        const pasted = (event && event.clipboardData) ? event.clipboardData.getData('text') : '';
+        if (pasted && pasted.trim()) {
+          event.preventDefault();
+          applyQuickProductText(pasted);
+          return;
+        }
+        setTimeout(() => {
+          const el = document.getElementById('admQuickPasteInput');
+          if (el && el.value.trim()) applyQuickProductText(el.value);
+        }, 0);
+      }
+
+      function applyQuickPasteFromBox() {
+        const el = document.getElementById('admQuickPasteInput');
+        applyQuickProductText(el ? el.value : '');
+      }
+
+      function startEditProduct(productId) {
+        const p = Store.selectors.getActiveProducts().find(item => item.id === productId); if (!p) return;
+        editingProductId = p.id; prodCatManuallyChosen = true; const _h = document.getElementById('prodAutoCatHint'); if (_h) _h.style.display = 'none';
+        resetQuickPasteUI();
+        document.getElementById('admProdName').value = p.name; document.getElementById('admProdCatSelect').value = p.categoryId;
+        document.getElementById('admProdBrand').value = p.brand; document.getElementById('admProdStock').value = p.stockStatus;
+        document.getElementById('admProdEnergy').value = p.energyLabel || ''; document.getElementById('admProdOfferLabel').value = p.offerLabel || '';
+        document.getElementById('admProdOldPrice').value = p.oldPriceFils ? SchemaModule.filsToJodString(p.oldPriceFils) : '';
+        document.getElementById('admProdPrice').value = SchemaModule.filsToJodString(p.priceFils);
+        document.getElementById('admProdSpecs').value = p.shortSpecs; document.getElementById('admProdFullSpecs').value = p.fullSpecs;
+        currentEditingImage = p.imageUrl || null; renderImagePreview();
+        document.getElementById('prodFormTitle').textContent = 'تعديل جهاز حالي'; document.getElementById('btnSaveProduct').textContent = 'حفظ التعديلات';
+        setProdFormOpen(true);
+        document.getElementById('adminScrollBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function resetProductForm() {
+        editingProductId = null; currentEditingImage = null; prodCatManuallyChosen = false; const _h = document.getElementById('prodAutoCatHint'); if (_h) { _h.textContent = ''; _h.style.display = 'none'; }
+        resetQuickPasteUI();
+        ['admProdName','admProdBrand','admProdOldPrice','admProdPrice','admProdOfferLabel','admProdSpecs','admProdFullSpecs','admProdImgFile'].forEach(id => { document.getElementById(id).value = ''; });
+        document.getElementById('admProdStock').value = 'available'; document.getElementById('admProdEnergy').value = '';
+        setInlineError('errProdName', ''); setInlineError('errProdPrice', ''); renderImagePreview();
+        document.getElementById('prodFormTitle').textContent = 'إضافة أو تعديل جهاز'; document.getElementById('btnSaveProduct').textContent = 'حفظ الجهاز';
+        setProdFormOpen(false);
+      }
+      function renderProdList() {
+        const box = document.getElementById('adminProdList'); box.innerHTML = '';
+        const allActive = Store.selectors.getActiveProducts();
+        const list = DomainLogic.filterAdminProducts(allActive, { searchQuery: admProdSearchQ, categoryId: admProdCatFilterId });
+        const badge = document.getElementById('admProdCountBadge');
+        if (badge) {
+          badge.textContent = (admProdSearchQ || admProdCatFilterId) ? `${list.length} من ${allActive.length}` : `${allActive.length}`;
+        }
+        if (allActive.length === 0) {
+          box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:14px; font-weight:700;">لا توجد أجهزة حالياً.</div>`;
+          return;
+        }
+        if (list.length === 0) {
+          box.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:18px 8px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:8px;"><span>لا توجد أجهزة مطابقة للبحث</span><button type="button" class="btn-neutral" style="height:36px; font-size:0.78rem;" onclick="App.admin.clearAdminProdFilter()">مسح البحث والفلتر</button></div>`;
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        list.forEach(p => {
+          const safeId = SchemaModule.escapeHTML(p.id), priceStr = SchemaModule.filsToJodString(p.priceFils);
+          const pct = DomainLogic.calculateDiscountPercent(p.priceFils, p.oldPriceFils);
+          const priceLabel = pct > 0 ? `<span style="color:var(--accent-red); font-weight:800;">${priceStr} د.أ</span> (قبل: <del>${SchemaModule.filsToJodString(p.oldPriceFils)}</del> | -${pct}%)` : `${priceStr} د.أ`;
+          const offerTag = p.offerLabel ? ` <span class="dup-badge" style="margin-right:4px;">${SchemaModule.escapeHTML(p.offerLabel)}</span>` : '';
+          const row = document.createElement('div'); row.className = 'item-crud-row';
+          row.innerHTML = `<div><div>${SchemaModule.escapeHTML(p.name)} <small style="color:var(--text-muted);">(${p.stockStatus === 'out' ? 'نفدت' : 'متوفر'})</small></div><div class="num" style="font-size:0.75rem; color:var(--text-muted);">${priceLabel}${offerTag}</div></div><div class="crud-actions"><button type="button" class="crud-icon-btn edit" data-action="edit-prod" data-id="${safeId}" title="تعديل">${SchemaModule.UI_ICONS.edit}</button><button type="button" class="crud-icon-btn del" data-action="del-prod" data-id="${safeId}" title="حذف">${SchemaModule.UI_ICONS.trash}</button></div>`;
+          frag.appendChild(row);
+        });
+        box.appendChild(frag);
+      }
+      async function archiveProduct(productId) { if (await App.confirmDialog('أرشفة الجهاز', 'هل أنت متأكد من أرشفة هذا الجهاز؟')) await Store.actions.archiveProduct(productId); }
+      function populateBannerCatSelect() {
+        const sel = document.getElementById('admNewBannerCatLink');
+        const prevVal = sel.value;
+        sel.innerHTML = '<option value="">بدون ربط (بطاقة إعلامية)</option>';
+        Store.selectors.getActiveCategories().forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.textContent = `قسم: ${c.name}`; sel.appendChild(opt); });
+        if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
+      }
+      function startEditBanner(bannerId) {
+        const b = Store.selectors.getActiveBanners().find(x => x.id === bannerId);
+        if (!b) return;
+        populateBannerCatSelect();
+        document.getElementById('admEditBannerId').value = b.id;
+        document.getElementById('admNewBannerTitle').value = b.title || '';
+        document.getElementById('admNewBannerSub').value = b.subtitle || '';
+        const catSel = document.getElementById('admNewBannerCatLink');
+        catSel.value = (b.categoryId && Array.from(catSel.options).some(o => o.value === b.categoryId)) ? b.categoryId : '';
+        const gradSel = document.getElementById('admNewBannerGradient');
+        if (b.gradient && Array.from(gradSel.options).some(o => o.value === b.gradient)) gradSel.value = b.gradient;
+        setInlineError('errBannerTitle', '');
+        const saveBtn = document.getElementById('btnSaveBanner');
+        if (saveBtn) saveBtn.textContent = 'حفظ تعديل البنر';
+        const cancelBtn = document.getElementById('btnCancelBannerEdit');
+        if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+        const det = document.getElementById('bannerDetailsSection');
+        if (det) det.open = true;
+        const titleInp = document.getElementById('admNewBannerTitle');
+        if (titleInp) { titleInp.scrollIntoView({ behavior: 'smooth', block: 'center' }); titleInp.focus(); }
+      }
+      function resetBannerForm() {
+        const editEl = document.getElementById('admEditBannerId'); if (editEl) editEl.value = '';
+        const titleEl = document.getElementById('admNewBannerTitle'); if (titleEl) titleEl.value = '';
+        const subEl = document.getElementById('admNewBannerSub'); if (subEl) subEl.value = '';
+        const catEl = document.getElementById('admNewBannerCatLink'); if (catEl) catEl.value = '';
+        const gradEl = document.getElementById('admNewBannerGradient'); if (gradEl && gradEl.options.length) gradEl.selectedIndex = 0;
+        setInlineError('errBannerTitle', '');
+        const saveBtn = document.getElementById('btnSaveBanner');
+        if (saveBtn) saveBtn.textContent = 'إضافة البنر للمعرض';
+        const cancelBtn = document.getElementById('btnCancelBannerEdit');
+        if (cancelBtn) cancelBtn.style.display = 'none';
+      }
+      async function saveBanner() {
+        setInlineError('errBannerTitle', '');
+        const editId = document.getElementById('admEditBannerId').value;
+        const payload = {
+          title: document.getElementById('admNewBannerTitle').value,
+          subtitle: document.getElementById('admNewBannerSub').value,
+          categoryId: document.getElementById('admNewBannerCatLink').value || null,
+          gradient: document.getElementById('admNewBannerGradient').value
+        };
+        const res = editId ? await Store.actions.updateBanner(editId, payload) : await Store.actions.addBanner(payload);
+        if (!res.ok && res.error) return setInlineError('errBannerTitle', res.error);
+        resetBannerForm();
+      }
+      function renderBannerList() {
+        const box = document.getElementById('adminBannerList'); box.innerHTML = '';
+        const list = Store.selectors.getActiveBanners();
+        if (!list.length) {
+          box.innerHTML = '<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:0.78rem; font-weight:700;">لا توجد بنرات مفعلة حالياً.</div>';
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        list.forEach(b => {
+          const safeId = SchemaModule.escapeHTML(b.id);
+          const row = document.createElement('div'); row.className = 'item-crud-row';
+          row.innerHTML = `<span>${SchemaModule.escapeHTML(b.title)}</span><div class="crud-actions"><button type="button" class="crud-icon-btn edit" data-action="edit-ban" data-id="${safeId}" title="تعديل" aria-label="تعديل البنر">${SchemaModule.UI_ICONS.edit}</button><button type="button" class="crud-icon-btn del" data-action="del-ban" data-id="${safeId}" title="حذف" aria-label="حذف البنر">${SchemaModule.UI_ICONS.trash}</button></div>`;
+          frag.appendChild(row);
+        });
+        box.appendChild(frag);
+      }
+      async function archiveBanner(bannerId) {
+        if (await App.confirmDialog('حذف البنر', 'هل أنت متأكد من حذف هذا البنر؟')) {
+          if (document.getElementById('admEditBannerId').value === bannerId) resetBannerForm();
+          await Store.actions.archiveBanner(bannerId);
+        }
+      }
+      async function archiveOrder(orderId) { if (await App.confirmDialog('أرشفة الطلب', 'هل تريد أرشفة هذا الطلب وإخفاءه من القائمة؟')) await Store.actions.archiveOrder(orderId); }
+      async function archiveAllOrders() { if (await App.confirmDialog('أرشفة جميع الطلبات', 'سيتم أرشفة جميع الطلبات النشطة، ويمكنك التراجع فورياً من الشريط السفلي.')) await Store.actions.archiveAllOrders(); }
+      async function savePromoSettings() { await Store.actions.updateSettings({ promoText: document.getElementById('admPromoText').value.trim() }, 'تم تحديث الشريط المتحرك'); }
+      async function saveGeneralSettings() {
+        await Store.actions.updateSettings({
+          storeName: document.getElementById('admStoreName').value.trim(), storeHours: document.getElementById('admStoreHours').value.trim(),
+          waNumber: document.getElementById('admWaNumber').value, phoneNumber: document.getElementById('admPhoneNumber').value
+        }, 'تم حفظ بيانات المحل');
+      }
+
+      return {
+        isAdminOpen, showLoginGate, showWorkspace, bindDelegatedAdminEvents, attemptLogin, submitAuthLogin, logoutAdmin, loadValues, renderAllAdminLists,
+        switchTab, toggleProdForm, toggleCatForm, exportBackup, importBackup, copyDiagnostics, clearDiagnostics,
+        populateIconDropdown, autoDetectCatIcon, updateIconPreview,
+        saveCategory, resetCategoryForm, moveSelectedCat, cancelCatReorder, handleSingleImageUpload, deleteSingleImagePreview,
+        saveProduct, resetProductForm, setOfferLabelPreset, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual,
+        pasteProductFromClipboard, toggleQuickPasteArea, handleQuickPasteEvent, applyQuickPasteFromBox, clearQuickPasteBox,
+        saveBanner, resetBannerForm, addBanner: saveBanner, archiveAllOrders, purgeAllArchivedOrders, setOrderViewMode, handleAdminOrderSearch, clearAdminOrderSearch, savePromoSettings, saveGeneralSettings
+      };
+    })();
+
+    const App = (() => {
+      let confirmResolver = null, waitingWorker = null;
+      const modalStack = [];
+
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          if (reg.waiting) { waitingWorker = reg.waiting; showUpdateBanner(); }
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                waitingWorker = newWorker;
+                showUpdateBanner();
+              }
+            });
+          });
+        }).catch((err) => {
+          SecurityModule.logEvent('admin-sw', err.message || 'Admin SW register failed', 'warn');
+        });
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }
+
+      function showUpdateBanner() {
+        const b = document.getElementById('pwaUpdateBanner');
+        if (b) b.classList.add('show');
+      }
+
+      function applyPwaUpdate() {
+        if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        else window.location.reload();
+      }
+
+      function applyTheme() {
+        document.body.classList.toggle('dark-mode', Store.selectors.isDarkMode());
+      }
+
+      function bindBackNavigation() {
+        window.addEventListener('popstate', () => {
+          if (modalStack.length > 0) {
+            const topId = modalStack[modalStack.length - 1];
+            if (topId === 'confirmDialogModal') resolveConfirm(false);
+            else closeModal(topId);
+          }
+        });
+      }
+
+      async function init() {
+        SecurityModule.installGlobalErrorGuards();
+        const verStr = `v${SchemaModule.APP_VERSION}`;
+        const loginVer = document.getElementById('adminLoginVersion'); if (loginVer) loginVer.textContent = verStr;
+        const topVer = document.getElementById('adminTopVersion'); if (topVer) topVer.textContent = verStr;
+
+        if (SecurityModule.markBootStart() >= 3) {
+          SecurityModule.showRecoveryCard('تعثر تشغيل تطبيق الإدارة بشكل متكرر. يمكنك تصدير نسخة طوارئ أو تنظيف الكاش المحلي.');
+          return;
+        }
+        try {
+          Store.subscribe('domain:changed', () => { if (AdminUI.isAdminOpen()) AdminUI.renderAllAdminLists(); });
+          Store.subscribe('ui:changed', applyTheme);
+          Store.subscribe('sync:changed', (payload) => UIService.updateOfflineBar(payload && payload.status));
+          Store.subscribe('toast:show', (payload) => UIService.showToast(payload));
+          bindBackNavigation();
+          AdminUI.bindDelegatedAdminEvents();
+          AdminUI.populateIconDropdown();
+          await RepositoryModule.requestPersistence();
+          await Store.actions.bootstrap();
+          applyTheme();
+          UIService.updateOfflineBar(navigator.onLine ? 'idle' : 'offline');
+          SecurityModule.markBootSuccess();
+          registerServiceWorker();
+
+          await AdminUI.attemptLogin();
+
+          window.addEventListener('online', () => {
+            UIService.updateOfflineBar('idle');
+            UIService.showToast({ message: 'تم استعادة الاتصال.. جاري المزامنة' });
+            Store.actions.syncWithCloud().then(() => { if (AdminUI.isAdminOpen()) AdminUI.loadValues(); });
+          });
+          window.addEventListener('offline', () => {
+            Store.actions.setSyncOffline();
+            UIService.updateOfflineBar('offline');
+            UIService.showToast({ message: 'أنت تعمل الآن في الوضع أوفلاين' });
+          });
+        } catch (err) {
+          SecurityModule.logEvent('admin-boot', err.message || 'Admin boot failed');
+          SecurityModule.showRecoveryCard('تعذر تحميل تطبيق الإدارة بشكل سليم. يمكنك إعادة المحاولة أو تنظيف الكاش المحلي.');
+        }
+      }
+
+      async function resetLocalCacheOnly() { await RepositoryModule.clearLocalIDB(); SecurityModule.markBootSuccess(); location.reload(); }
+      async function triggerManualSync() {
+        if (!navigator.onLine) { UIService.showToast({ message: 'لا يوجد اتصال بالإنترنت للمزامنة', isError: true }); return; }
+        if (await Store.actions.syncWithCloud()) {
+          if (AdminUI.isAdminOpen()) await AdminUI.loadValues();
+          UIService.showToast({ message: 'اكتملت المزامنة بنجاح' });
+        }
+      }
+      function openModal(id) {
+        const m = document.getElementById(id); if (!m) return;
+        m.style.display = 'flex';
+        if (!modalStack.includes(id)) { modalStack.push(id); try { history.pushState({ modal: id }, ''); } catch (_) {} }
+      }
+      function closeModal(id) {
+        const m = document.getElementById(id); if (m) m.style.display = 'none';
+        const idx = modalStack.lastIndexOf(id); if (idx !== -1) modalStack.splice(idx, 1);
+      }
+      function confirmDialog(title, message) {
+        document.getElementById('confirmDialogTitle').textContent = title;
+        document.getElementById('confirmDialogMsg').textContent = message;
+        openModal('confirmDialogModal');
+        return new Promise((resolve) => { confirmResolver = resolve; });
+      }
+      function resolveConfirm(answer) {
+        closeModal('confirmDialogModal');
+        if (confirmResolver) { const fn = confirmResolver; confirmResolver = null; fn(Boolean(answer)); }
+      }
+
+      return {
+        admin: AdminUI, ui: UIService, init, resetLocalCacheOnly, triggerManualSync,
+        triggerUndo: () => Store.actions.triggerUndo(),
+        openModal, closeModal, confirmDialog, resolveConfirm, applyPwaUpdate
+      };
+    })();
+
+    window.App = App;
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
