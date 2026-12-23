@@ -1037,6 +1037,94 @@
     }
     .quick-chip-btn:active { transform: scale(0.96); }
     .quick-chip-btn.clear-chip { color: var(--accent-red); border-color: var(--danger-bg); }
+    .quick-paste-box {
+      background: var(--primary-soft);
+      border: 1.5px dashed var(--primary);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 14px;
+    }
+    .quick-paste-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .quick-paste-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .quick-paste-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .quick-paste-actions .btn-primary {
+      flex: 1 1 180px;
+      height: 42px;
+      font-size: 0.78rem;
+      padding: 0 12px;
+    }
+    .quick-paste-actions .btn-neutral {
+      height: 42px;
+      font-size: 0.74rem;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+    .quick-paste-wrap {
+      display: none;
+      margin-top: 9px;
+    }
+    .quick-paste-wrap.is-open { display: block; }
+    .quick-paste-wrap textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    .quick-paste-wrap textarea:focus { border-color: var(--primary); }
+    .quick-paste-wrap-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .quick-paste-status {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+    .quick-paste-status.is-ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .quick-paste-status.is-err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--accent-red);
+    }
+    .quick-paste-status.is-info {
+      display: block;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--border-color);
+    }
 
     /* v1.3.0: Upgraded Taller & Cleaner Outer Product Cards (Style A) */
     .products-grid { gap: 12px; padding: 0 14px; }
@@ -1518,6 +1606,29 @@
 
           <div id="prodFormCard" class="admin-card-section admin-collapsible-card">
             <h4 id="prodFormTitle">إضافة أو تعديل جهاز</h4>
+            <div class="quick-paste-box" id="quickPasteBox">
+              <div class="quick-paste-head">
+                <span class="quick-paste-title">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>تعبئة سريعة بلصقة واحدة</span>
+                </span>
+              </div>
+              <div class="quick-paste-actions">
+                <button type="button" id="btnSmartPaste" class="btn-primary" onclick="App.admin.pasteProductFromClipboard()">
+                  <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+                  <span>لصق وتعبئة تلقائية</span>
+                </button>
+                <button type="button" id="btnToggleManualPaste" class="btn-neutral" onclick="App.admin.toggleQuickPasteArea()">لصق يدوي</button>
+              </div>
+              <div id="admQuickPasteWrap" class="quick-paste-wrap">
+                <textarea id="admQuickPasteInput" rows="3" placeholder="الصق نص الجهاز من محادثة التجهيز هنا، وسيتوزع تلقائياً على الخانات..." onpaste="App.admin.handleQuickPasteEvent(event)"></textarea>
+                <div class="quick-paste-wrap-actions">
+                  <button type="button" class="btn-primary" style="flex:1; height:36px; font-size:0.75rem;" onclick="App.admin.applyQuickPasteFromBox()">توزيع على الخانات</button>
+                  <button type="button" class="btn-neutral" style="height:36px; font-size:0.75rem; padding:0 12px;" onclick="App.admin.clearQuickPasteBox()">مسح</button>
+                </div>
+              </div>
+              <div id="quickPasteStatus" class="quick-paste-status" role="status" aria-live="polite"></div>
+            </div>
             <div class="form-group-sm">
               <label>اسم الجهاز</label>
               <input type="text" id="admProdName" placeholder="مثلاً: مكيف سامكس 1.5 طن انفرتر" oninput="App.admin.autoDetectProductCategory()">
@@ -2965,7 +3076,253 @@
         return ids;
       }
 
-      return { calculateDiscountPercent, computeCartSummary, filterAndSortProducts, filterAdminProducts, filterOrders, detectProductCategory, findMatchingCategory, findDuplicateCategoryIds, reorderCategoryIds, moveCategoryIdByStep, validateProductInput, validateCategoryInput, validateBannerInput, buildWhatsAppOrderMessage, detectCategoryIconKey };
+      function parseQuickProductText(rawText, activeCategories) {
+        const cleanedRaw = String(rawText || '')
+          .replace(/\r\n?/g, '\n')
+          .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
+          .trim();
+        if (!cleanedRaw) return { ok: false, error: 'النص فارغ — انسخ بيانات الجهاز أولاً ثم جرّب مرة أخرى.' };
+
+        const ENERGY_OPTIONS = ['A+++ Inverter', 'A++ Inverter', 'A+ Inverter', 'A++', 'A+', 'A'];
+        const normalizeEnergy = (val) => {
+          const s = String(val || '').trim();
+          if (!s) return '';
+          const norm = SchemaModule.normalizeDigits(s)
+            .replace(/[\(\)\[\]—–\-_]+/g, ' ')
+            .replace(/انفيرتر|إنفرتر|انفرتر|إنفيرتر/gi, 'inverter')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (/بدون|لا يوجد|لايوجد|none|null/i.test(norm)) return '';
+          const hasInv = /inverter/i.test(norm);
+          if (/a\+\+\+/i.test(norm)) return 'A+++ Inverter';
+          if (/a\+\+/i.test(norm)) return hasInv ? 'A++ Inverter' : 'A++';
+          if (/a\+/i.test(norm)) return hasInv ? 'A+ Inverter' : 'A+';
+          if (/\ba\b/i.test(norm)) return 'A';
+          return ENERGY_OPTIONS.find(opt => opt.toLowerCase() === norm.toLowerCase()) || '';
+        };
+
+        const extractPrice = (val) => {
+          const s = String(val || '').trim();
+          if (!s) return '';
+          const ascii = s.replace(/[٠-٩]/g, ch => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(ch)]).replace(/٫/g, '.');
+          const stripped = ascii.replace(/(?:د\.?\s*[أا]|دينار(?:\s+أردني|\s+اردني)?|jod|jd)/gi, ' ').trim();
+          const numMatch = stripped.match(/\d{1,3}(?:,\d{3})+(?:\.\d{1,3})?|\d+(?:[.,،]\d{1,3})?/);
+          if (!numMatch) return '';
+          let token = numMatch[0];
+          if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(token)) token = token.replace(/,/g, '');
+          else token = token.replace(/[,،]/g, '.');
+          const fils = SchemaModule.jodToFils(token);
+          if (!Number.isFinite(fils) || fils < 0) return '';
+          return SchemaModule.filsToJodString(fils);
+        };
+
+        const normalizeStock = (val) => {
+          const n = SchemaModule.normalizeArabicSearch(val || '');
+          if (!n) return '';
+          if (n.includes('غير متوفر') || n.includes('نفد') || n.includes('نفذ') || n === 'out' || n.includes('out of stock')) return 'out';
+          if (n.includes('متوفر') || n === 'available' || n.includes('in stock')) return 'available';
+          return '';
+        };
+
+        const cleanLineValue = (val) => String(val || '')
+          .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+          .replace(/^\s*\*{1,2}|\*{1,2}\s*$/g, '')
+          .replace(/^["'«»“”`]+|["'«»“”`]+$/g, '')
+          .trim();
+
+        const cleanSpecBullet = (line) => String(line || '')
+          .replace(/^\s*(?:[-–—•●▪▫▸►*✓✔✅🔹🔸]|(?:\d{1,2}[.)]))\s+/u, '')
+          .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+          .trim();
+
+        const resolveCategory = (rawCat, productName) => {
+          const cats = Array.isArray(activeCategories) ? activeCategories : [];
+          if (rawCat) {
+            const byId = cats.find(c => c.id === rawCat);
+            if (byId) return { categoryId: byId.id, categoryName: byId.name, explicit: true };
+            const exact = findMatchingCategory(rawCat, cats);
+            if (exact) return { categoryId: exact.id, categoryName: exact.name, explicit: true };
+            const detectedFromCat = detectProductCategory(rawCat, cats);
+            if (detectedFromCat) return { ...detectedFromCat, explicit: true };
+          }
+          if (productName) {
+            const detected = detectProductCategory(productName, cats);
+            if (detected) return { ...detected, explicit: false };
+          }
+          return null;
+        };
+
+        const buildResult = (rawFields) => {
+          const data = {};
+          const name = cleanLineValue(rawFields.name || '');
+          if (name) data.name = name;
+          const brand = cleanLineValue(rawFields.brand || '');
+          if (brand) data.brand = brand;
+          const shortSpecs = cleanLineValue(rawFields.shortSpecs || '');
+          if (shortSpecs) data.shortSpecs = shortSpecs;
+          const fullSpecs = String(rawFields.fullSpecs || '')
+            .split('\n')
+            .map(l => cleanSpecBullet(l))
+            .filter(Boolean)
+            .join('\n');
+          if (fullSpecs) data.fullSpecs = fullSpecs;
+          const price = extractPrice(rawFields.price);
+          if (price !== '') data.price = price;
+          const oldPrice = extractPrice(rawFields.oldPrice);
+          if (oldPrice !== '' && oldPrice !== '0') data.oldPrice = oldPrice;
+          const energyLabel = normalizeEnergy(rawFields.energyLabel);
+          if (energyLabel) data.energyLabel = energyLabel;
+          const stockStatus = normalizeStock(rawFields.stockStatus);
+          if (stockStatus) data.stockStatus = stockStatus;
+          const offerLabel = cleanLineValue(rawFields.offerLabel || '').slice(0, 60);
+          if (offerLabel && !/^(?:بدون|لا يوجد|لايوجد|none|null|-|—)$/i.test(offerLabel)) data.offerLabel = offerLabel;
+          const catMatch = resolveCategory(cleanLineValue(rawFields.category || ''), data.name || '');
+          if (catMatch) {
+            data.categoryId = catMatch.categoryId;
+            data.categoryName = catMatch.categoryName;
+            data.categoryExplicit = catMatch.explicit;
+          }
+          const filledFields = Object.keys(data).filter(k => !['categoryId', 'categoryName', 'categoryExplicit'].includes(k));
+          if (filledFields.length === 0) {
+            return { ok: false, error: 'لم يتم التعرف على بيانات جهاز في النص المنسوخ — تأكد من نسخ عناوين الجهاز (اسم الجهاز، الماركة، المواصفات).' };
+          }
+          return { ok: true, data, filledFields };
+        };
+
+        // 1) JSON format (raw or inside markdown code fence)
+        const jsonCandidate = cleanedRaw
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/\s*```$/, '')
+          .trim();
+        if (jsonCandidate.startsWith('{') && jsonCandidate.endsWith('}')) {
+          try {
+            const obj = SchemaModule.safeJsonParse(jsonCandidate);
+            if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+              const normMap = new Map(Object.entries(obj).map(([k, v]) => [SchemaModule.normalizeArabicSearch(k), v]));
+              const pick = (...keys) => {
+                for (const k of keys) {
+                  if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') return obj[k];
+                }
+                for (const k of keys) {
+                  const v = normMap.get(SchemaModule.normalizeArabicSearch(k));
+                  if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+                }
+                return '';
+              };
+              const rawFull = pick('fullSpecs', 'full_specs', 'المواصفات الكاملة', 'المواصفات الكاملة (كل نقطة بسطر)');
+              return buildResult({
+                name: pick('name', 'productName', 'title', 'اسم الجهاز', 'الاسم', 'اسم المنتج'),
+                brand: pick('brand', 'company', 'الماركة', 'الماركة / الشركة', 'الشركة'),
+                category: pick('categoryId', 'category', 'القسم', 'التصنيف'),
+                stockStatus: pick('stockStatus', 'stock', 'التوفر', 'حالة التوفر', 'حالة التوفر بالمحل'),
+                energyLabel: pick('energyLabel', 'energy', 'شارة كفاءة الطاقة', 'كفاءة الطاقة', 'شارة الطاقة'),
+                oldPrice: pick('oldPrice', 'old_price', 'السعر الأصلي', 'السعر الأصلي (قبل الخصم)', 'السعر قبل الخصم'),
+                price: pick('price', 'finalPrice', 'السعر', 'السعر النهائي', 'السعر النهائي (د.أ)'),
+                offerLabel: pick('offerLabel', 'offer', 'مدة العرض', 'نص مدة العرض'),
+                shortSpecs: pick('shortSpecs', 'short_specs', 'المواصفات المختصرة', 'المواصفات المختصرة (على الكرت)'),
+                fullSpecs: Array.isArray(rawFull) ? rawFull.join('\n') : rawFull
+              });
+            }
+          } catch (_) { /* Fall through to labelled text parser */ }
+        }
+
+        // 2) Labelled text parser (supports both current multi-block Gemini chat and unified single-block format)
+        const LABEL_MAP = new Map([
+          ['اسم الجهاز', 'name'], ['اسم المنتج', 'name'], ['الاسم', 'name'], ['name', 'name'], ['product name', 'name'],
+          ['الماركه / الشركه', 'brand'], ['الماركه/الشركه', 'brand'], ['الماركه', 'brand'], ['الشركه', 'brand'], ['الشركه المصنعه', 'brand'], ['ماركه', 'brand'], ['العلامه التجاريه', 'brand'], ['brand', 'brand'],
+          ['القسم', 'category'], ['التصنيف', 'category'], ['الفئه', 'category'], ['قسم', 'category'], ['category', 'category'],
+          ['حاله التوفر بالمحل', 'stockStatus'], ['حاله التوفر', 'stockStatus'], ['التوفر', 'stockStatus'], ['stock', 'stockStatus'],
+          ['شاره كفاءه الطاقه', 'energyLabel'], ['كفاءه الطاقه', 'energyLabel'], ['شاره الطاقه', 'energyLabel'], ['energy label', 'energyLabel'], ['energy', 'energyLabel'],
+          ['السعر الاصلي', 'oldPrice'], ['السعر قبل الخصم', 'oldPrice'], ['قبل الخصم', 'oldPrice'], ['السعر القديم', 'oldPrice'], ['السعر السابق', 'oldPrice'], ['old price', 'oldPrice'], ['oldprice', 'oldPrice'],
+          ['السعر النهائي', 'price'], ['السعر بعد الخصم', 'price'], ['السعر الحالي', 'price'], ['السعر', 'price'], ['price', 'price'],
+          ['نص مده العرض', 'offerLabel'], ['مده العرض', 'offerLabel'], ['شاره العرض', 'offerLabel'], ['offer label', 'offerLabel'], ['offer', 'offerLabel'],
+          ['المواصفات المختصره', 'shortSpecs'], ['مواصفات مختصره', 'shortSpecs'], ['مختصر المواصفات', 'shortSpecs'], ['الوصف المختصر', 'shortSpecs'], ['short specs', 'shortSpecs'], ['shortspecs', 'shortSpecs'],
+          ['المواصفات الكامله', 'fullSpecs'], ['مواصفات كامله', 'fullSpecs'], ['المواصفات التفصيليه', 'fullSpecs'], ['المواصفات', 'fullSpecs'], ['full specs', 'fullSpecs'], ['fullspecs', 'fullSpecs']
+        ]);
+
+        const matchLabel = (rawLabel) => {
+          const stripped = String(rawLabel || '')
+            .replace(/^[\s#*_\-•▪▸►>📌🏷️✅⚡📦🔥💡✨\d.)]+/u, '')
+            .replace(/[\s*_:`：]+$/g, '')
+            .trim();
+          if (!stripped || stripped.length > 70) return null;
+          const exactNorm = SchemaModule.normalizeArabicSearch(stripped);
+          if (LABEL_MAP.has(exactNorm)) return LABEL_MAP.get(exactNorm);
+          const noParens = SchemaModule.normalizeArabicSearch(stripped.replace(/\([^)]*\)/g, ' '));
+          if (LABEL_MAP.has(noParens)) return LABEL_MAP.get(noParens);
+          return null;
+        };
+
+        const isNoiseLine = (line) => {
+          const t = line.trim();
+          if (!t) return true;
+          if (/^`{3,}\s*[a-zA-Z0-9_-]*\s*$/.test(t)) return true;
+          const low = t.toLowerCase();
+          return ['text', 'txt', 'plaintext', 'plain text', 'copy', 'copy code', 'نسخ', 'نسخ الرمز', 'نسخ النص'].includes(low);
+        };
+
+        const isDividerLine = (line) => /^[-=_*—–]{3,}$/.test(line.trim());
+
+        const buffers = {
+          name: [], brand: [], category: [], stockStatus: [],
+          energyLabel: [], oldPrice: [], price: [], offerLabel: [],
+          shortSpecs: [], fullSpecs: []
+        };
+        let currentField = null;
+
+        const lines = cleanedRaw.split('\n');
+        for (const rawLine of lines) {
+          if (isDividerLine(rawLine)) {
+            if (currentField === 'fullSpecs' && buffers.fullSpecs.length > 0) currentField = null;
+            continue;
+          }
+          if (isNoiseLine(rawLine)) continue;
+
+          const trimmed = rawLine.trim();
+          let matchedField = null;
+          let inlineVal = '';
+          const colonIdx = trimmed.search(/[:：]/);
+          if (colonIdx > 0) {
+            const leftPart = trimmed.slice(0, colonIdx);
+            const maybeField = matchLabel(leftPart);
+            if (maybeField) {
+              matchedField = maybeField;
+              inlineVal = trimmed.slice(colonIdx + 1).replace(/^\s*\*{1,2}\s*/, '').trim();
+            }
+          }
+
+          if (!matchedField) {
+            const maybeHeader = matchLabel(trimmed);
+            if (maybeHeader) matchedField = maybeHeader;
+          }
+
+          if (matchedField) {
+            if (matchedField === 'name' && buffers.name.length > 0) break;
+            currentField = matchedField;
+            if (inlineVal) buffers[currentField].push(inlineVal);
+            continue;
+          }
+
+          if (currentField) {
+            buffers[currentField].push(trimmed);
+          }
+        }
+
+        return buildResult({
+          name: buffers.name.join(' '),
+          brand: buffers.brand.join(' '),
+          category: buffers.category.join(' '),
+          stockStatus: buffers.stockStatus.join(' '),
+          energyLabel: buffers.energyLabel.join(' '),
+          oldPrice: buffers.oldPrice.join(' '),
+          price: buffers.price.join(' '),
+          offerLabel: buffers.offerLabel.join(' '),
+          shortSpecs: buffers.shortSpecs.join(' '),
+          fullSpecs: buffers.fullSpecs.join('\n')
+        });
+      }
+
+      return { calculateDiscountPercent, computeCartSummary, filterAndSortProducts, filterAdminProducts, filterOrders, detectProductCategory, findMatchingCategory, findDuplicateCategoryIds, reorderCategoryIds, moveCategoryIdByStep, validateProductInput, validateCategoryInput, validateBannerInput, buildWhatsAppOrderMessage, detectCategoryIconKey, parseQuickProductText };
     })();
 
     const Store = (() => {
@@ -4647,9 +5004,139 @@
         }
       }
 
+      function setQuickPasteStatus(message, type = 'info') {
+        const el = document.getElementById('quickPasteStatus');
+        if (!el) return;
+        el.textContent = message || '';
+        el.className = message ? `quick-paste-status is-${type}` : 'quick-paste-status';
+      }
+
+      function toggleQuickPasteArea(forceOpen) {
+        const wrap = document.getElementById('admQuickPasteWrap');
+        const btn = document.getElementById('btnToggleManualPaste');
+        const input = document.getElementById('admQuickPasteInput');
+        if (!wrap) return;
+        const nextOpen = (typeof forceOpen === 'boolean') ? forceOpen : !wrap.classList.contains('is-open');
+        wrap.classList.toggle('is-open', nextOpen);
+        if (btn) btn.textContent = nextOpen ? 'إخفاء الصندوق' : 'لصق يدوي';
+        if (nextOpen && input) input.focus();
+      }
+
+      function resetQuickPasteUI() {
+        const input = document.getElementById('admQuickPasteInput');
+        if (input) input.value = '';
+        toggleQuickPasteArea(false);
+        setQuickPasteStatus('');
+      }
+
+      function clearQuickPasteBox() {
+        const input = document.getElementById('admQuickPasteInput');
+        if (input) input.value = '';
+        setQuickPasteStatus('');
+        input?.focus();
+      }
+
+      function applyQuickProductText(rawText) {
+        const res = DomainLogic.parseQuickProductText(rawText, Store.selectors.getActiveCategories());
+        if (!res.ok) {
+          setQuickPasteStatus(res.error || 'تعذر قراءة بيانات الجهاز من النص.', 'err');
+          return false;
+        }
+        const d = res.data;
+        if (d.name) { document.getElementById('admProdName').value = d.name; setInlineError('errProdName', ''); }
+        if (d.brand) document.getElementById('admProdBrand').value = d.brand;
+        if (d.shortSpecs) document.getElementById('admProdSpecs').value = d.shortSpecs;
+        if (d.fullSpecs) document.getElementById('admProdFullSpecs').value = d.fullSpecs;
+        if (d.price !== undefined) { document.getElementById('admProdPrice').value = d.price; setInlineError('errProdPrice', ''); }
+        if (d.oldPrice !== undefined) document.getElementById('admProdOldPrice').value = d.oldPrice;
+        if (d.energyLabel) document.getElementById('admProdEnergy').value = d.energyLabel;
+        if (d.stockStatus) document.getElementById('admProdStock').value = d.stockStatus;
+        if (d.offerLabel) document.getElementById('admProdOfferLabel').value = d.offerLabel;
+
+        let appliedCategoryName = '';
+        const catHint = document.getElementById('prodAutoCatHint');
+        if (d.categoryId) {
+          if (d.categoryExplicit) {
+            document.getElementById('admProdCatSelect').value = d.categoryId;
+            prodCatManuallyChosen = true;
+            appliedCategoryName = d.categoryName;
+            if (catHint) { catHint.textContent = `تم اختيار القسم من النص: ${d.categoryName}`; catHint.style.display = 'block'; }
+          } else if (!editingProductId && !prodCatManuallyChosen) {
+            document.getElementById('admProdCatSelect').value = d.categoryId;
+            appliedCategoryName = d.categoryName;
+            if (catHint) { catHint.textContent = `تم اختيار القسم تلقائياً: ${d.categoryName}`; catHint.style.display = 'block'; }
+          }
+        } else if (d.name) {
+          autoDetectProductCategory();
+        }
+
+        const FIELD_LABELS = {
+          name: 'الاسم', brand: 'الماركة', shortSpecs: 'المواصفات المختصرة',
+          fullSpecs: 'المواصفات الكاملة', price: 'السعر', oldPrice: 'السعر قبل الخصم',
+          energyLabel: 'شارة الطاقة', stockStatus: 'التوفر', offerLabel: 'مدة العرض'
+        };
+        const labels = res.filledFields.map(k => FIELD_LABELS[k]).filter(Boolean);
+        const missing = [];
+        if (!currentEditingImage) missing.push('الصورة');
+        if (!document.getElementById('admProdPrice').value.trim()) missing.push('السعر');
+
+        const countText = labels.length === 1 ? 'خانة واحدة' : (labels.length === 2 ? 'خانتين' : `${labels.length} خانات`);
+        const catPart = appliedCategoryName ? ` + القسم (${appliedCategoryName})` : '';
+        const remPart = missing.length > 0 ? ` — بقي عليك: ${missing.join(' و')}` : ' — جاهز للحفظ!';
+        setQuickPasteStatus(`تم تعبئة ${countText} (${labels.join('، ')})${catPart}${remPart}`, 'ok');
+
+        const input = document.getElementById('admQuickPasteInput');
+        if (input) input.value = '';
+        toggleQuickPasteArea(false);
+        UIService.showToast({ message: `تم تعبئة ${countText} تلقائياً` });
+
+        if (currentEditingImage && !document.getElementById('admProdPrice').value.trim()) {
+          document.getElementById('admProdPrice')?.focus();
+        }
+        return true;
+      }
+
+      async function pasteProductFromClipboard() {
+        setQuickPasteStatus('');
+        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          try {
+            const clipText = await navigator.clipboard.readText();
+            if (!clipText || !clipText.trim()) {
+              setQuickPasteStatus('الحافظة فارغة — انسخ بيانات الجهاز من محادثة التجهيز أولاً ثم اضغط الزر.', 'err');
+              return;
+            }
+            applyQuickProductText(clipText);
+            return;
+          } catch (_) {
+            // Permission denied or blocked on this browser/WebView — open fallback box smoothly
+          }
+        }
+        toggleQuickPasteArea(true);
+        setQuickPasteStatus('المتصفح لم يسمح بالقراءة التلقائية — اضغط مطوّلاً داخل الصندوق واختر لصق، وسيتوزع النص فوراً.', 'info');
+      }
+
+      function handleQuickPasteEvent(event) {
+        const pasted = (event && event.clipboardData) ? event.clipboardData.getData('text') : '';
+        if (pasted && pasted.trim()) {
+          event.preventDefault();
+          applyQuickProductText(pasted);
+          return;
+        }
+        setTimeout(() => {
+          const el = document.getElementById('admQuickPasteInput');
+          if (el && el.value.trim()) applyQuickProductText(el.value);
+        }, 0);
+      }
+
+      function applyQuickPasteFromBox() {
+        const el = document.getElementById('admQuickPasteInput');
+        applyQuickProductText(el ? el.value : '');
+      }
+
       function startEditProduct(productId) {
         const p = Store.selectors.getActiveProducts().find(item => item.id === productId); if (!p) return;
         editingProductId = p.id; prodCatManuallyChosen = true; const _h = document.getElementById('prodAutoCatHint'); if (_h) _h.style.display = 'none';
+        resetQuickPasteUI();
         document.getElementById('admProdName').value = p.name; document.getElementById('admProdCatSelect').value = p.categoryId;
         document.getElementById('admProdBrand').value = p.brand; document.getElementById('admProdStock').value = p.stockStatus;
         document.getElementById('admProdEnergy').value = p.energyLabel || ''; document.getElementById('admProdOfferLabel').value = p.offerLabel || '';
@@ -4663,6 +5150,7 @@
       }
       function resetProductForm() {
         editingProductId = null; currentEditingImage = null; prodCatManuallyChosen = false; const _h = document.getElementById('prodAutoCatHint'); if (_h) { _h.textContent = ''; _h.style.display = 'none'; }
+        resetQuickPasteUI();
         ['admProdName','admProdBrand','admProdOldPrice','admProdPrice','admProdOfferLabel','admProdSpecs','admProdFullSpecs','admProdImgFile'].forEach(id => { document.getElementById(id).value = ''; });
         document.getElementById('admProdStock').value = 'available'; document.getElementById('admProdEnergy').value = '';
         setInlineError('errProdName', ''); setInlineError('errProdPrice', ''); renderImagePreview();
@@ -4788,7 +5276,9 @@
         switchTab, toggleProdForm, toggleCatForm, exportBackup, importBackup, copyDiagnostics, clearDiagnostics,
         populateIconDropdown, autoDetectCatIcon, updateIconPreview,
         saveCategory, resetCategoryForm, moveSelectedCat, cancelCatReorder, handleSingleImageUpload, deleteSingleImagePreview,
-        saveProduct, resetProductForm, setOfferLabelPreset, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual, saveBanner, resetBannerForm, addBanner: saveBanner, archiveAllOrders, purgeAllArchivedOrders, setOrderViewMode, handleAdminOrderSearch, clearAdminOrderSearch, savePromoSettings, saveGeneralSettings
+        saveProduct, resetProductForm, setOfferLabelPreset, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual,
+        pasteProductFromClipboard, toggleQuickPasteArea, handleQuickPasteEvent, applyQuickPasteFromBox, clearQuickPasteBox,
+        saveBanner, resetBannerForm, addBanner: saveBanner, archiveAllOrders, purgeAllArchivedOrders, setOrderViewMode, handleAdminOrderSearch, clearAdminOrderSearch, savePromoSettings, saveGeneralSettings
       };
     })();
 
