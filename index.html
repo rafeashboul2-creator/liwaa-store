@@ -776,6 +776,235 @@
       flex-shrink: 0;
     }
     .detail-footer-icon-btn:active { transform: scale(0.95); }
+
+    /* PWA_INSTALL_BANNER_START */
+    .pwa-install-wrap {
+      display: none;
+      padding: 10px 14px 0 14px;
+    }
+    .pwa-install-wrap.pwa-install-show {
+      display: block;
+      animation: pwaInstallFadeIn 0.25s var(--ease);
+    }
+    @keyframes pwaInstallFadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pwa-install-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-right: 4px solid var(--primary);
+      border-radius: 16px;
+      padding: 10px 11px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pwa-install-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .pwa-install-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .pwa-install-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+    .pwa-install-sub {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .pwa-install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pwa-install-btn {
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-contrast, #ffffff);
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s var(--ease);
+    }
+    .pwa-install-btn:active { transform: scale(0.95); }
+    .pwa-install-close {
+      width: 34px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s var(--ease);
+    }
+    .pwa-install-close:active { transform: scale(0.94); }
+    .pwa-install-close svg,
+    .pwa-install-ios-ico svg,
+    .pwa-install-ios-close svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+    .pwa-install-ios-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: rgba(15, 23, 42, 0.58);
+      padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .pwa-install-ios-overlay.pwa-install-show {
+      display: flex;
+      animation: pwaInstallFadeIn 0.2s var(--ease);
+    }
+    .pwa-install-ios-sheet {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      color: var(--text-main);
+    }
+    .pwa-install-ios-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pwa-install-ios-head img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    .pwa-install-ios-head-text { flex: 1; min-width: 0; }
+    .pwa-install-ios-head-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+    .pwa-install-ios-head-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .pwa-install-ios-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pwa-install-ios-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pwa-install-ios-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+    .pwa-install-ios-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--primary-contrast, #ffffff);
+      font-size: 0.74rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pwa-install-ios-ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      vertical-align: middle;
+      margin: 0 3px;
+    }
+    .pwa-install-ios-note {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .pwa-install-ios-done {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-contrast, #ffffff);
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .pwa-install-ios-done:active { transform: scale(0.98); }
+    /* PWA_INSTALL_BANNER_END */
   </style>
 </head>
 <body>
@@ -802,6 +1031,24 @@
     </div>
   </header>
   <div id="offlineNoticeBar">أنت تتصفح النسخة المحفوظة حالياً بدون إنترنت</div>
+
+  <!-- PWA_INSTALL_BANNER_START -->
+  <div id="pwaInstallBanner" class="pwa-install-wrap" role="region" aria-label="تثبيت تطبيق المتجر">
+    <div class="pwa-install-card">
+      <img src="./icon-192.png" alt="محلات لواء الدين" width="44" height="44" class="pwa-install-logo">
+      <div class="pwa-install-text">
+        <div class="pwa-install-title">أضف المتجر إلى الشاشة الرئيسية</div>
+        <div class="pwa-install-sub">افتح المتجر بلمسة واحدة، مثل التطبيق</div>
+      </div>
+      <div class="pwa-install-actions">
+        <button type="button" id="pwaInstallActionBtn" class="pwa-install-btn">إضافة</button>
+        <button type="button" id="pwaInstallCloseBtn" class="pwa-install-close" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- PWA_INSTALL_BANNER_END -->
 
   <!-- Banner Slider -->
   <div class="slider-wrapper" id="sliderWrapper">
@@ -987,6 +1234,47 @@
     <span>يتوفر إصدار جديد للمتجر</span>
     <button type="button" class="pwa-update-btn" onclick="App.applyPwaUpdate()">تحديث الآن</button>
   </div>
+
+  <!-- PWA_INSTALL_BANNER_START (iOS Guide Sheet) -->
+  <div id="pwaInstallIosModal" class="pwa-install-ios-overlay" role="dialog" aria-modal="true" aria-labelledby="pwaInstallIosTitle">
+    <div class="pwa-install-ios-sheet" id="pwaInstallIosSheet">
+      <div class="pwa-install-ios-head">
+        <img src="./icon-192.png" alt="محلات لواء الدين" width="40" height="40">
+        <div class="pwa-install-ios-head-text">
+          <div class="pwa-install-ios-head-title" id="pwaInstallIosTitle">إضافة المتجر على آيفون</div>
+          <div class="pwa-install-ios-head-sub">محلات لواء الدين — خطوتان فقط</div>
+        </div>
+        <button type="button" id="pwaInstallIosCloseBtn" class="pwa-install-ios-close" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="pwa-install-ios-steps">
+        <div class="pwa-install-ios-step">
+          <span class="pwa-install-ios-num">1</span>
+          <span>
+            اضغط على زر <strong>المشاركة</strong>
+            <span class="pwa-install-ios-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 8 12 3 17 8"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+            </span>
+            في شريط متصفح Safari بالأسفل.
+          </span>
+        </div>
+        <div class="pwa-install-ios-step">
+          <span class="pwa-install-ios-num">2</span>
+          <span>
+            مرّر واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>
+            <span class="pwa-install-ios-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            </span>
+            ثم اضغط <strong>إضافة</strong>.
+          </span>
+        </div>
+      </div>
+      <div class="pwa-install-ios-note">ملاحظة: إذا فتحت المتجر من واتساب أو إنستغرام، افتح الرابط أولاً في متصفح <strong>Safari</strong>.</div>
+      <button type="button" id="pwaInstallIosDoneBtn" class="pwa-install-ios-done">فهمت</button>
+    </div>
+  </div>
+  <!-- PWA_INSTALL_BANNER_END -->
 
   <!-- Toast -->
   <div id="cart-toast" role="status" aria-live="polite">
@@ -1901,5 +2189,140 @@
     window.App = App;
     window.addEventListener('DOMContentLoaded', () => App.init());
   </script>
+
+  <!-- PWA_INSTALL_BANNER_START (Isolated Logic) -->
+  <script>
+    (function () {
+      'use strict';
+
+      const DISMISS_KEY = 'liwaa_pwa_install_dismissed_at';
+      const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
+
+      const banner = document.getElementById('pwaInstallBanner');
+      const actionBtn = document.getElementById('pwaInstallActionBtn');
+      const closeBtn = document.getElementById('pwaInstallCloseBtn');
+      const iosModal = document.getElementById('pwaInstallIosModal');
+      const iosSheet = document.getElementById('pwaInstallIosSheet');
+      const iosCloseBtn = document.getElementById('pwaInstallIosCloseBtn');
+      const iosDoneBtn = document.getElementById('pwaInstallIosDoneBtn');
+
+      if (!banner || !actionBtn || !closeBtn) return;
+
+      let deferredPrompt = null;
+
+      function isStandalone() {
+        try {
+          if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+        } catch (_) {}
+        if (window.navigator && window.navigator.standalone === true) return true;
+        if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
+        return false;
+      }
+
+      function isDismissed() {
+        try {
+          const raw = localStorage.getItem(DISMISS_KEY);
+          if (!raw) return false;
+          const ts = Number(raw);
+          if (!Number.isFinite(ts) || ts <= 0) return false;
+          return (Date.now() - ts) < DISMISS_MS;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function saveDismissed() {
+        try {
+          localStorage.setItem(DISMISS_KEY, String(Date.now()));
+        } catch (_) {}
+      }
+
+      function isIOSDevice() {
+        const ua = (window.navigator && window.navigator.userAgent) ? window.navigator.userAgent : '';
+        if (/iPad|iPhone|iPod/i.test(ua)) return true;
+        if (window.navigator && window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1) return true;
+        return false;
+      }
+
+      function showBanner() {
+        if (isStandalone() || isDismissed()) return;
+        banner.classList.add('pwa-install-show');
+      }
+
+      function hideBanner() {
+        banner.classList.remove('pwa-install-show');
+      }
+
+      function openIosModal() {
+        if (!iosModal) return;
+        iosModal.classList.add('pwa-install-show');
+      }
+
+      function closeIosModal() {
+        if (!iosModal) return;
+        iosModal.classList.remove('pwa-install-show');
+      }
+
+      if (isStandalone() || isDismissed()) return;
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        if (isIOSDevice()) return;
+        e.preventDefault();
+        deferredPrompt = e;
+        showBanner();
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        hideBanner();
+        closeIosModal();
+      });
+
+      actionBtn.addEventListener('click', async function () {
+        if (isIOSDevice()) {
+          openIosModal();
+          return;
+        }
+        if (deferredPrompt) {
+          const promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          try {
+            await promptEvent.prompt();
+            await promptEvent.userChoice;
+          } catch (_) {
+          } finally {
+            hideBanner();
+          }
+        }
+      });
+
+      closeBtn.addEventListener('click', function () {
+        saveDismissed();
+        hideBanner();
+        closeIosModal();
+      });
+
+      if (iosCloseBtn) iosCloseBtn.addEventListener('click', closeIosModal);
+      if (iosDoneBtn) iosDoneBtn.addEventListener('click', closeIosModal);
+      if (iosModal) {
+        iosModal.addEventListener('click', function (e) {
+          if (e.target === iosModal) closeIosModal();
+        });
+      }
+      if (iosSheet) {
+        iosSheet.addEventListener('click', function (e) { e.stopPropagation(); });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && iosModal && iosModal.classList.contains('pwa-install-show')) {
+          closeIosModal();
+        }
+      });
+
+      if (isIOSDevice()) {
+        showBanner();
+      }
+    })();
+  </script>
+  <!-- PWA_INSTALL_BANNER_END -->
 </body>
 </html>
