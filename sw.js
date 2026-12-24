@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'liwaa-store-v2.0.2';
+const CACHE_NAME = 'liwaa-store-v2.1.0';
 const IMG_CACHE_NAME = 'liwaa-store-images-v1';
 const APP_SHELL = [
   './',

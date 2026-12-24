@@ -2195,8 +2195,10 @@
     (function () {
       'use strict';
 
-      const DISMISS_KEY = 'liwaa_pwa_install_dismissed_at';
-      const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
+      const VIEWS_KEY = 'liwaa_pwa_install_views_v1';
+      const SESSION_COUNTED_KEY = 'liwaa_pwa_install_session_counted_v1';
+      const SESSION_CLOSED_KEY = 'liwaa_pwa_install_session_closed_v1';
+      const MAX_VIEWS = 2;
 
       const banner = document.getElementById('pwaInstallBanner');
       const actionBtn = document.getElementById('pwaInstallActionBtn');
@@ -2219,22 +2221,34 @@
         return false;
       }
 
-      function isDismissed() {
+      function getViewCount() {
         try {
-          const raw = localStorage.getItem(DISMISS_KEY);
-          if (!raw) return false;
-          const ts = Number(raw);
-          if (!Number.isFinite(ts) || ts <= 0) return false;
-          return (Date.now() - ts) < DISMISS_MS;
+          const n = Number(localStorage.getItem(VIEWS_KEY) || 0);
+          return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
         } catch (_) {
-          return false;
+          return 0;
         }
       }
 
-      function saveDismissed() {
+      function setViewCount(count) {
         try {
-          localStorage.setItem(DISMISS_KEY, String(Date.now()));
+          localStorage.setItem(VIEWS_KEY, String(count));
         } catch (_) {}
+      }
+
+      function getSessionFlag(key) {
+        try { return sessionStorage.getItem(key) === '1'; } catch (_) { return false; }
+      }
+
+      function setSessionFlag(key) {
+        try { sessionStorage.setItem(key, '1'); } catch (_) {}
+      }
+
+      function canShowInThisVisit() {
+        if (isStandalone()) return false;
+        if (getSessionFlag(SESSION_CLOSED_KEY)) return false;
+        if (getSessionFlag(SESSION_COUNTED_KEY)) return true;
+        return getViewCount() < MAX_VIEWS;
       }
 
       function isIOSDevice() {
@@ -2245,7 +2259,11 @@
       }
 
       function showBanner() {
-        if (isStandalone() || isDismissed()) return;
+        if (!canShowInThisVisit()) return;
+        if (!getSessionFlag(SESSION_COUNTED_KEY)) {
+          setViewCount(getViewCount() + 1);
+          setSessionFlag(SESSION_COUNTED_KEY);
+        }
         banner.classList.add('pwa-install-show');
       }
 
@@ -2263,7 +2281,7 @@
         iosModal.classList.remove('pwa-install-show');
       }
 
-      if (isStandalone() || isDismissed()) return;
+      if (!canShowInThisVisit()) return;
 
       window.addEventListener('beforeinstallprompt', function (e) {
         if (isIOSDevice()) return;
@@ -2274,6 +2292,8 @@
 
       window.addEventListener('appinstalled', function () {
         deferredPrompt = null;
+        setViewCount(MAX_VIEWS);
+        setSessionFlag(SESSION_CLOSED_KEY);
         hideBanner();
         closeIosModal();
       });
@@ -2288,16 +2308,20 @@
           deferredPrompt = null;
           try {
             await promptEvent.prompt();
-            await promptEvent.userChoice;
+            const choice = await promptEvent.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              setViewCount(MAX_VIEWS);
+            }
           } catch (_) {
           } finally {
+            setSessionFlag(SESSION_CLOSED_KEY);
             hideBanner();
           }
         }
       });
 
       closeBtn.addEventListener('click', function () {
-        saveDismissed();
+        setSessionFlag(SESSION_CLOSED_KEY);
         hideBanner();
         closeIosModal();
       });
