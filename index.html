@@ -1293,6 +1293,30 @@
     const UIService = (() => {
       let toastTimer = null, searchDebounceTimer = null, autoSlideTimer = null;
       let currentBannerIdx = 0, isUserInteractingWithSlider = false, lastSyncKey = '', lastCartCount = -1;
+      let savedHomeScrollY = 0, wasShowingProducts = false, lastRenderedCatId = null;
+
+      function isCurrentlyShowingProducts() {
+        const { currentCatId, searchQuery, sortBy } = Store.selectors.getUI();
+        return Boolean(searchQuery || currentCatId || sortBy !== 'newest');
+      }
+
+      function scrollToYInstant(y) {
+        const target = Math.max(0, Math.round(Number(y) || 0));
+        try { window.scrollTo({ top: target, left: 0, behavior: 'instant' }); }
+        catch (_) { window.scrollTo(0, target); }
+      }
+
+      function syncSliderVisibility(showingProducts) {
+        const wrapper = document.getElementById('sliderWrapper');
+        if (!wrapper) return;
+        const shouldShow = !showingProducts && Store.selectors.getActiveBanners().length > 0;
+        wrapper.style.display = shouldShow ? 'block' : 'none';
+        if (shouldShow) {
+          if (!autoSlideTimer && !document.hidden) startSliderTimer();
+        } else {
+          stopSliderTimer();
+        }
+      }
 
       function showToast({ message, canUndo = false, isError = false }) {
         const toast = document.getElementById('cart-toast');
@@ -1339,11 +1363,10 @@
       function renderBannerSliderTrack() {
         const track = document.getElementById('bannerSliderTrack');
         const dotsBox = document.getElementById('sliderDotsBox');
-        const wrapper = document.getElementById('sliderWrapper');
         const activeBanners = Store.selectors.getActiveBanners();
         track.innerHTML = ''; dotsBox.innerHTML = '';
-        if (activeBanners.length === 0) { wrapper.style.display = 'none'; return; }
-        wrapper.style.display = 'block';
+        syncSliderVisibility(isCurrentlyShowingProducts());
+        if (activeBanners.length === 0) return;
         const frag = document.createDocumentFragment();
         const dotsFrag = document.createDocumentFragment();
         activeBanners.forEach((b, index) => {
@@ -1363,12 +1386,12 @@
       function stopSliderTimer() { if (autoSlideTimer) { clearInterval(autoSlideTimer); autoSlideTimer = null; } }
       function startSliderTimer() {
         stopSliderTimer();
-        if (document.hidden) return;
+        if (document.hidden || isCurrentlyShowingProducts()) return;
         const track = document.getElementById('bannerSliderTrack');
         if (!track) return;
         autoSlideTimer = setInterval(() => {
           const activeBanners = Store.selectors.getActiveBanners();
-          if (document.hidden || activeBanners.length <= 1 || isUserInteractingWithSlider) return;
+          if (document.hidden || isCurrentlyShowingProducts() || activeBanners.length <= 1 || isUserInteractingWithSlider) return;
           currentBannerIdx = (currentBannerIdx + 1) % activeBanners.length;
           const targetCard = track.children[currentBannerIdx];
           if (targetCard) track.scrollTo({ left: targetCard.offsetLeft - track.offsetLeft, behavior: 'smooth' });
@@ -1514,6 +1537,16 @@
         const shareCatBtn = document.getElementById('shareCatBtn');
         const shareStoreBtn = document.getElementById('shareStoreBtn');
         const showingProducts = Boolean(searchQuery || currentCatId || sortBy !== 'newest');
+        const prevShowing = wasShowingProducts;
+        const prevCatId = lastRenderedCatId;
+
+        // Capture home scroll position right before hiding the categories grid
+        if (!prevShowing && showingProducts) {
+          savedHomeScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+        }
+
+        syncSliderVisibility(showingProducts);
+
         if (!showingProducts) {
           catGrid.style.display = 'grid'; prodGrid.style.display = 'none'; backBtn.style.display = 'none';
           if (shareCatBtn) shareCatBtn.style.display = 'none';
@@ -1523,6 +1556,15 @@
           syncAddressBarParams(null);
           bindCategoryGroupEvents();
           renderCategoriesGrid();
+          wasShowingProducts = false;
+          lastRenderedCatId = null;
+          if (prevShowing) {
+            const restoreY = savedHomeScrollY;
+            requestAnimationFrame(() => {
+              scrollToYInstant(restoreY);
+              if (stickyBar) stickyBar.classList.toggle('is-stuck', window.scrollY > 36);
+            });
+          }
           return;
         }
         catGrid.style.display = 'none'; prodGrid.style.display = 'grid'; backBtn.style.display = 'inline-flex';
@@ -1540,6 +1582,11 @@
           titleEl.textContent = 'جميع الأجهزة';
         }
         renderProductsGrid(visibleProductsCount);
+        wasShowingProducts = true;
+        lastRenderedCatId = currentCatId || null;
+        if (!prevShowing || (currentCatId && currentCatId !== prevCatId)) {
+          scrollToYInstant(0);
+        }
       }
 
       function renderCategoriesGrid() {
@@ -2109,6 +2156,9 @@
       }
 
       function bindBackNavigation() {
+        if ('scrollRestoration' in history) {
+          try { history.scrollRestoration = 'manual'; } catch (_) {}
+        }
         window.addEventListener('popstate', () => {
           if (modalStack.length > 0) {
             const topId = modalStack[modalStack.length - 1];
