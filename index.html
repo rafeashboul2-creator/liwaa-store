@@ -1875,7 +1875,6 @@
           <a href="${callUrl}" class="detail-footer-icon-btn" title="اتصال مباشر" aria-label="اتصال مباشر">${SchemaModule.UI_ICONS.phone}</a>
           <button type="button" class="detail-footer-icon-btn" onclick="App.ui.shareProduct('${safeId}')" title="مشاركة" aria-label="مشاركة">${SchemaModule.UI_ICONS.share}</button>`;
 
-        body.scrollTop = 0;
         App.openModal('productDetailsModal');
       }
 
@@ -2200,14 +2199,24 @@
         if (!navigator.onLine) { UIService.showToast({ message: 'لا يوجد اتصال بالإنترنت للمزامنة', isError: true }); return; }
         if (await Store.actions.syncWithCloud()) UIService.showToast({ message: 'اكتملت المزامنة بنجاح' });
       }
+      function resetModalScrollContainers(modalEl) {
+        if (!modalEl) return;
+        modalEl.querySelectorAll('.modal-body-scroll').forEach((el) => { el.scrollTop = 0; });
+      }
       function openModal(id) {
         const m = document.getElementById(id); if (!m) return;
         m.style.display = 'flex'; document.body.style.overflow = 'hidden';
+        resetModalScrollContainers(m);
+        requestAnimationFrame(() => resetModalScrollContainers(m));
         if (!modalStack.includes(id)) { modalStack.push(id); try { history.pushState({ modal: id }, ''); } catch (_) {} }
       }
       function closeModal(id) {
         if (id === 'imageViewerModal') UIService.resetLightboxZoom(false);
-        const m = document.getElementById(id); if (m) m.style.display = 'none';
+        const m = document.getElementById(id);
+        if (m) {
+          resetModalScrollContainers(m);
+          m.style.display = 'none';
+        }
         const idx = modalStack.lastIndexOf(id); if (idx !== -1) modalStack.splice(idx, 1);
         if (modalStack.length === 0) document.body.style.overflow = '';
       }
