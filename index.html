@@ -1313,11 +1313,6 @@
         lastSyncKey = key;
         const offlineBar = document.getElementById('offlineNoticeBar');
         if (offlineBar) offlineBar.classList.toggle('show', status === 'offline');
-        const badge = document.getElementById('adminSyncStatusBadge');
-        const text = document.getElementById('syncStatusText');
-        if (!badge || !text) return;
-        badge.className = `sync-status-badge ${status === 'idle' ? 'online' : status}`;
-        text.textContent = label;
       }
 
       function updateCartBadge() {
@@ -1578,7 +1573,7 @@
         const list = Store.selectors.getFilteredProducts();
         const grid = document.getElementById('productsGrid');
         const settings = Store.selectors.getSettings();
-        const activeCats = Store.selectors.getActiveCategories();
+        const catMap = new Map(Store.selectors.getActiveCategories().map(c => [c.id, c]));
         grid.innerHTML = '';
         if (list.length === 0) {
           grid.innerHTML = `<div class="empty-state-box">${SchemaModule.UI_ICONS.inbox}<p>لا توجد أجهزة مطابقة حالياً.</p><button type="button" class="btn-primary" data-action="show-cats">عرض جميع الأقسام</button></div>`;
@@ -1586,7 +1581,7 @@
         }
         const frag = document.createDocumentFragment();
         list.slice(0, limit).forEach(p => {
-          const catObj = activeCats.find(c => c.id === p.categoryId);
+          const catObj = catMap.get(p.categoryId);
           const svgCode = catObj ? (SchemaModule.SVG_LIBRARY[catObj.iconKey] || SchemaModule.SVG_LIBRARY.oven) : SchemaModule.SVG_LIBRARY.oven;
           const isAvail = p.stockStatus !== 'out';
           const priceStr = SchemaModule.filsToJodString(p.priceFils);
@@ -1601,7 +1596,6 @@
           const energyBadge = p.energyLabel ? `<div class="energy-badge-tag">${SchemaModule.UI_ICONS.zap}<span>${SchemaModule.escapeHTML(p.energyLabel)}</span></div>` : '';
           const offerBadge = (isAvail && p.offerLabel) ? `<div class="offer-duration-badge">${SchemaModule.UI_ICONS.clock}<span>${SchemaModule.escapeHTML(p.offerLabel)}</span></div>` : '';
           const waUrl = SecurityModule.sanitizeUrl(`https://wa.me/${settings.waNumber}?text=${encodeURIComponent(`مرحباً ${settings.storeName}، أريد الاستفسار عن: ${p.name} (${p.brand}) بسعر ${priceStr} د.أ`)}`) || '#';
-          const callUrl = SecurityModule.sanitizeUrl(`tel:${settings.phoneNumber || settings.waNumber}`) || '#';
           const safeId = SchemaModule.escapeHTML(p.id);
 
           const badgesBlock = (energyBadge || offerBadge) ? `<div class="card-badges-row">${energyBadge}${offerBadge}</div>` : '';
@@ -1612,7 +1606,7 @@
           card.innerHTML = `
             ${badgeHtml}${stockBadge}
             <div class="product-img-box" data-action="details" data-id="${safeId}">
-              ${safeImg ? `<img src="${SchemaModule.escapeHTML(safeImg)}" loading="lazy" alt="${SchemaModule.escapeHTML(p.name)}">` : svgCode}
+              ${safeImg ? `<img src="${SchemaModule.escapeHTML(safeImg)}" loading="lazy" decoding="async" alt="${SchemaModule.escapeHTML(p.name)}">` : svgCode}
             </div>
             <div class="product-brand">${SchemaModule.escapeHTML(p.brand)}</div>
             <div class="product-title" data-action="details" data-id="${safeId}">${SchemaModule.escapeHTML(p.name)}</div>

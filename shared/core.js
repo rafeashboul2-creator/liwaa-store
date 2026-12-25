@@ -83,7 +83,7 @@
      ========================================================================= */
   const SchemaModule = (() => {
     const APP_ID = 'liwaa-store';
-    const APP_VERSION = '2.1.0';
+    const APP_VERSION = '2.2.0';
     const SCHEMA_VERSION = 1;
     const PAGE_SIZE = 24;
 
@@ -375,6 +375,7 @@
     let dbPromise = null;
     let isSyncing = false;
     let currentSession = null;
+    let recentAnonCatalogSyncAt = 0;
 
     async function requestPersistence() {
       try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (_) {}
@@ -514,6 +515,20 @@
       } catch (err) { SecurityModule.logEvent('supabase', `fetch ${key}: ${err.message}`); return { ok: false, data: null }; }
     }
 
+    async function cloudFetchCatalogKV(keys = CATALOG_KEYS) {
+      if (!supabaseClient || !navigator.onLine || !Array.isArray(keys) || keys.length === 0) return { ok: false, map: null };
+      try {
+        const res = await withTimeout(
+          supabaseClient.from('store_kv').select('key, value').in('key', keys),
+          15000
+        );
+        if (res.error) { SecurityModule.logEvent('supabase', `fetch batch: ${res.error.message}`); return { ok: false, map: null }; }
+        const map = new Map();
+        (res.data || []).forEach(row => { if (row && row.key) map.set(row.key, row.value); });
+        return { ok: true, map };
+      } catch (err) { SecurityModule.logEvent('supabase', `fetch batch: ${err.message}`); return { ok: false, map: null }; }
+    }
+
     async function cloudUpsertKV(key, value) {
       if (!supabaseClient || !navigator.onLine || !isAdminAuthenticated()) return false;
       try {
@@ -568,6 +583,47 @@
       } catch (err) { SecurityModule.logEvent('orders', `hardDelete: ${err.message}`); return false; }
     }
 
+    function areShallowRecordsEqual(a, b) {
+      if (a === b) return true;
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+      const keysA = Object.keys(a);
+      const keysB = Object.keys(b);
+      if (keysA.length !== keysB.length) return false;
+      for (let i = 0; i < keysA.length; i++) {
+        const k = keysA[i];
+        if (!Object.prototype.hasOwnProperty.call(b, k)) return false;
+        const va = a[k], vb = b[k];
+        if (va === vb) continue;
+        if (Array.isArray(va) && Array.isArray(vb)) {
+          if (va.length !== vb.length) return false;
+          if (JSON.stringify(va) !== JSON.stringify(vb)) return false;
+          continue;
+        }
+        return false;
+      }
+      return true;
+    }
+
+    function areCollectionsEqual(key, a, b) {
+      if (a === b) return true;
+      if (!a || !b) return false;
+      if (key === 'liwaa_settings') return areShallowRecordsEqual(a, b);
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      const bMap = new Map();
+      for (let i = 0; i < b.length; i++) {
+        const item = b[i];
+        if (item && item.id) bMap.set(String(item.id), item);
+      }
+      if (bMap.size !== a.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        const itemA = a[i];
+        if (!itemA || !itemA.id) return false;
+        const itemB = bMap.get(String(itemA.id));
+        if (!itemB || !areShallowRecordsEqual(itemA, itemB)) return false;
+      }
+      return true;
+    }
+
     function mergeRecords(key, localVal, remoteVal) {
       if (key === 'liwaa_settings') {
         if (!localVal) return remoteVal;
@@ -583,6 +639,77 @@
         if (!remoteItem || new Date(localItem.updatedAt || 0).getTime() >= new Date(remoteItem.updatedAt || 0).getTime()) map.set(id, localItem);
       });
       return Array.from(map.values());
+    }
+
+    function analyzeAndMerge(key, localVal, remoteVal, isQueued = false) {
+      if (key === 'liwaa_settings') {
+        if (!localVal && !remoteVal) return { merged: null, localChanged: false, remoteNeedsPush: false };
+        if (!localVal) return { merged: remoteVal, localChanged: true, remoteNeedsPush: false };
+        if (!remoteVal) return { merged: localVal, localChanged: false, remoteNeedsPush: true };
+        const localTs = new Date(localVal.updatedAt || 0).getTime();
+        const remoteTs = new Date(remoteVal.updatedAt || 0).getTime();
+        if (localTs > remoteTs) return { merged: localVal, localChanged: false, remoteNeedsPush: true };
+        if (remoteTs > localTs) return { merged: remoteVal, localChanged: true, remoteNeedsPush: false };
+        const same = areShallowRecordsEqual(localVal, remoteVal);
+        if (!same && isQueued) return { merged: localVal, localChanged: false, remoteNeedsPush: true };
+        return { merged: remoteVal, localChanged: !same, remoteNeedsPush: false };
+      }
+
+      const localArr = Array.isArray(localVal) ? localVal : null;
+      const remoteArr = Array.isArray(remoteVal) ? remoteVal : null;
+      if (!localArr && !remoteArr) return { merged: null, localChanged: false, remoteNeedsPush: false };
+      if (!localArr) return { merged: remoteArr, localChanged: true, remoteNeedsPush: false };
+      if (!remoteArr) return { merged: localArr, localChanged: false, remoteNeedsPush: true };
+
+      const remoteMap = new Map();
+      const mergedMap = new Map();
+      for (let i = 0; i < remoteArr.length; i++) {
+        const r = remoteArr[i];
+        if (!r || !r.id) continue;
+        const id = String(r.id);
+        remoteMap.set(id, r);
+        mergedMap.set(id, r);
+      }
+
+      const localIds = new Set();
+      let localChanged = false;
+      let remoteNeedsPush = false;
+
+      for (let i = 0; i < localArr.length; i++) {
+        const l = localArr[i];
+        if (!l || !l.id) continue;
+        const id = String(l.id);
+        localIds.add(id);
+        const r = remoteMap.get(id);
+        if (!r) {
+          mergedMap.set(id, l);
+          remoteNeedsPush = true;
+          continue;
+        }
+        const localTs = new Date(l.updatedAt || 0).getTime();
+        const remoteTs = new Date(r.updatedAt || 0).getTime();
+        if (localTs > remoteTs) {
+          mergedMap.set(id, l);
+          remoteNeedsPush = true;
+        } else if (remoteTs > localTs) {
+          localChanged = true;
+        } else if (!areShallowRecordsEqual(l, r)) {
+          if (isQueued) {
+            mergedMap.set(id, l);
+            remoteNeedsPush = true;
+          } else {
+            localChanged = true;
+          }
+        }
+      }
+
+      if (!localChanged) {
+        for (const id of remoteMap.keys()) {
+          if (!localIds.has(id)) { localChanged = true; break; }
+        }
+      }
+
+      return { merged: Array.from(mergedMap.values()), localChanged, remoteNeedsPush };
     }
 
     async function saveCollection(key, value) {
@@ -619,52 +746,151 @@
       return null;
     }
 
-    async function syncAll(onStatus) {
-      if (isSyncing) return { synced: false };
+    async function getBootstrapCollections(includeOrders = false) {
+      const localReads = await Promise.all([
+        ...CATALOG_KEYS.map(k => idbGet('store_kv', k)),
+        includeOrders ? idbGet('store_kv', 'liwaa_orders') : Promise.resolve(null)
+      ]);
+      const result = { settings: null, banners: null, categories: null, products: null, orders: [] };
+      const KEY_TO_SLICE = {
+        liwaa_settings: 'settings',
+        liwaa_banners: 'banners',
+        liwaa_categories: 'categories',
+        liwaa_products: 'products'
+      };
+      const missingCatalogKeys = [];
+      CATALOG_KEYS.forEach((key, idx) => {
+        const raw = localReads[idx];
+        if (raw !== null) result[KEY_TO_SLICE[key]] = SchemaModule.migrateCollection(key, raw);
+        else missingCatalogKeys.push(key);
+      });
+
+      const localOrdersRaw = localReads[CATALOG_KEYS.length];
+      const needRemoteOrders = includeOrders && localOrdersRaw === null;
+      if (includeOrders && localOrdersRaw !== null) {
+        result.orders = SchemaModule.migrateCollection('liwaa_orders', localOrdersRaw);
+      }
+
+      if (missingCatalogKeys.length > 0 || needRemoteOrders) {
+        const [batchRes, ordRes] = await Promise.all([
+          missingCatalogKeys.length > 0 ? cloudFetchCatalogKV(missingCatalogKeys) : Promise.resolve({ ok: false, map: null }),
+          needRemoteOrders ? adminFetchOrders() : Promise.resolve({ ok: false, data: null })
+        ]);
+        if (batchRes.ok && batchRes.map) {
+          const writes = [];
+          for (const key of missingCatalogKeys) {
+            if (!batchRes.map.has(key)) continue;
+            const rawVal = batchRes.map.get(key);
+            if (rawVal === null || rawVal === undefined) continue;
+            const migrated = SchemaModule.migrateCollection(key, rawVal);
+            result[KEY_TO_SLICE[key]] = migrated;
+            writes.push(idbPut('store_kv', migrated, key));
+          }
+          if (writes.length > 0) await Promise.all(writes);
+          if (!includeOrders && missingCatalogKeys.length === CATALOG_KEYS.length) {
+            recentAnonCatalogSyncAt = Date.now();
+          }
+        }
+        if (ordRes.ok && ordRes.data) {
+          result.orders = ordRes.data;
+          await idbPut('store_kv', ordRes.data, 'liwaa_orders');
+        }
+      }
+      return result;
+    }
+
+    async function syncAll(onStatus, opts = {}) {
+      if (isSyncing) return { synced: false, snapshots: null, changedSlices: [] };
       if (!supabaseClient || !navigator.onLine) {
+        recentAnonCatalogSyncAt = 0;
         if (onStatus) onStatus('offline', 'غير متصل');
-        return { synced: false };
+        return { synced: false, snapshots: null, changedSlices: [] };
       }
       isSyncing = true;
       if (onStatus) onStatus('syncing', 'مزامنة...');
       try {
         await refreshSession();
         const adminLoggedIn = isAdminAuthenticated();
-        const queued = await idbGetAll('sync_queue');
+        const force = Boolean(opts && opts.force);
+
+        if (!force && !adminLoggedIn && recentAnonCatalogSyncAt && (Date.now() - recentAnonCatalogSyncAt < 4000)) {
+          if (onStatus) onStatus('online', 'متصل');
+          return { synced: true, snapshots: null, changedSlices: [] };
+        }
+
+        const KEY_TO_SLICE = {
+          liwaa_settings: 'settings',
+          liwaa_banners: 'banners',
+          liwaa_categories: 'categories',
+          liwaa_products: 'products'
+        };
+
+        // Fetch local caches, sync queue, batch catalog (1 single query), and admin orders in parallel
+        const [queued, localCatalogRaws, localOrdersRaw, batchRes, remoteOrdRes] = await Promise.all([
+          idbGetAll('sync_queue'),
+          Promise.all(CATALOG_KEYS.map(k => idbGet('store_kv', k))),
+          adminLoggedIn ? idbGet('store_kv', 'liwaa_orders') : Promise.resolve(null),
+          cloudFetchCatalogKV(CATALOG_KEYS),
+          adminLoggedIn ? adminFetchOrders() : Promise.resolve({ ok: false, data: null })
+        ]);
         const queuedKeys = new Set(queued.map(q => q.key));
+        const snapshots = {};
+        const changedSlices = [];
 
-        // 1) Sync public catalog (anon pulls only; admin merges & pushes)
-        for (const key of CATALOG_KEYS) {
-          const rawLocal = await idbGet('store_kv', key);
-          const localVal = rawLocal !== null ? SchemaModule.migrateCollection(key, rawLocal) : null;
-          const remoteRes = await cloudFetchKV(key);
-          if (!remoteRes.ok) continue;
-          const remoteVal = remoteRes.data !== null ? SchemaModule.migrateCollection(key, remoteRes.data) : null;
+        // 1) Sync public catalog from single batch response
+        if (batchRes.ok && batchRes.map) {
+          for (let i = 0; i < CATALOG_KEYS.length; i++) {
+            const key = CATALOG_KEYS[i];
+            const slice = KEY_TO_SLICE[key];
+            const rawLocal = localCatalogRaws[i];
+            const localVal = rawLocal !== null ? SchemaModule.migrateCollection(key, rawLocal) : null;
+            const hasRemote = batchRes.map.has(key);
+            const rawRemote = hasRemote ? batchRes.map.get(key) : null;
+            const remoteVal = rawRemote !== null ? SchemaModule.migrateCollection(key, rawRemote) : null;
 
-          if (!adminLoggedIn) {
-            // Customer: cloud is authoritative for catalog
-            if (remoteVal !== null) await idbPut('store_kv', remoteVal, key);
-          } else {
-            const finalVal = (localVal && remoteVal) ? mergeRecords(key, localVal, remoteVal) : (localVal || remoteVal);
-            if (finalVal !== null) {
-              await idbPut('store_kv', finalVal, key);
-              if (queuedKeys.has(key) || !remoteVal || JSON.stringify(finalVal) !== JSON.stringify(remoteVal)) {
-                const ok = await cloudUpsertKV(key, finalVal);
-                if (ok) await idbDelete('sync_queue', key);
+            if (!adminLoggedIn) {
+              // Customer: cloud is authoritative for catalog
+              if (remoteVal !== null) {
+                snapshots[slice] = remoteVal;
+                if (!areCollectionsEqual(key, localVal, remoteVal)) {
+                  await idbPut('store_kv', remoteVal, key);
+                  changedSlices.push(slice);
+                }
+              }
+            } else {
+              const isQueued = queuedKeys.has(key);
+              const { merged, localChanged, remoteNeedsPush } = analyzeAndMerge(key, localVal, remoteVal, isQueued);
+              if (merged !== null) {
+                snapshots[slice] = merged;
+                if (localChanged || localVal === null) {
+                  await idbPut('store_kv', merged, key);
+                  if (localChanged) changedSlices.push(slice);
+                }
+                if (isQueued || remoteNeedsPush) {
+                  const ok = await cloudUpsertKV(key, merged);
+                  if (ok) await idbDelete('sync_queue', key);
+                }
               }
             }
           }
+          if (!adminLoggedIn) recentAnonCatalogSyncAt = Date.now();
+        } else if (!adminLoggedIn) {
+          if (onStatus) onStatus('error', 'خطأ مزامنة');
+          return { synced: false, snapshots: null, changedSlices: [] };
         }
 
         // 2) Sync protected orders ONLY when admin is authenticated
-        if (adminLoggedIn) {
-          const rawLocalOrders = await idbGet('store_kv', 'liwaa_orders');
-          const localOrders = rawLocalOrders !== null ? SchemaModule.migrateCollection('liwaa_orders', rawLocalOrders) : [];
-          const remoteOrdRes = await adminFetchOrders();
-          if (remoteOrdRes.ok) {
-            const merged = mergeRecords('liwaa_orders', localOrders, remoteOrdRes.data);
-            await idbPut('store_kv', merged, 'liwaa_orders');
-            if (queuedKeys.has('liwaa_orders')) {
+        if (adminLoggedIn && remoteOrdRes.ok) {
+          const localOrders = localOrdersRaw !== null ? SchemaModule.migrateCollection('liwaa_orders', localOrdersRaw) : [];
+          const isOrdQueued = queuedKeys.has('liwaa_orders');
+          const { merged, localChanged, remoteNeedsPush } = analyzeAndMerge('liwaa_orders', localOrders, remoteOrdRes.data, isOrdQueued);
+          if (merged !== null) {
+            snapshots.orders = merged;
+            if (localChanged || localOrdersRaw === null) {
+              await idbPut('store_kv', merged, 'liwaa_orders');
+              if (localChanged) changedSlices.push('orders');
+            }
+            if (isOrdQueued || remoteNeedsPush) {
               const ok = await adminUpsertOrders(merged);
               if (ok) await idbDelete('sync_queue', 'liwaa_orders');
             }
@@ -673,11 +899,11 @@
 
         await idbPut('meta', SchemaModule.SCHEMA_VERSION, 'schemaVersion');
         if (onStatus) onStatus('online', 'متصل');
-        return { synced: true };
+        return { synced: true, snapshots, changedSlices };
       } catch (err) {
         SecurityModule.logEvent('sync', err.message);
         if (onStatus) onStatus('error', 'خطأ مزامنة');
-        return { synced: false };
+        return { synced: false, snapshots: null, changedSlices: [] };
       } finally { isSyncing = false; }
     }
 
@@ -728,8 +954,74 @@
       return { blob, mimeType, ext, sizeKB: Math.max(1, Math.round(blob.size / 1024)) };
     }
 
+    function isDataImageUrl(url) {
+      return typeof url === 'string' && /^data:image\/(?:webp|jpeg|jpg|png|gif);base64,/i.test(url.trim());
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      if (!isDataImageUrl(dataUrl)) throw new Error('صيغة الصورة المضمّنة غير صالحة');
+      const trimmed = dataUrl.trim();
+      const commaIdx = trimmed.indexOf(',');
+      const header = trimmed.slice(0, commaIdx);
+      const b64 = trimmed.slice(commaIdx + 1).replace(/\s+/g, '');
+      const mimeMatch = header.match(/^data:(image\/[a-z0-9.+-]+);base64$/i);
+      let mimeType = mimeMatch ? mimeMatch[1].toLowerCase() : 'image/webp';
+      if (mimeType === 'image/jpg') mimeType = 'image/jpeg';
+      const extMap = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif' };
+      const ext = extMap[mimeType] || 'webp';
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: mimeType });
+      return { blob, mimeType, ext, sizeKB: Math.max(1, Math.round(blob.size / 1024)) };
+    }
+
+    async function uploadDataUrlImage(dataUrl) {
+      if (!navigator.onLine) return { ok: false, error: 'لا يوجد اتصال بالإنترنت' };
+      if (!supabaseClient || !isAdminAuthenticated()) return { ok: false, error: 'يتطلب تسجيل دخول الإدارة' };
+      try {
+        const { blob, mimeType, ext, sizeKB } = dataUrlToBlob(dataUrl);
+        const filePath = `prod_mig_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await withTimeout(
+          supabaseClient.storage.from(PRODUCT_IMAGES_BUCKET).upload(filePath, blob, {
+            contentType: mimeType,
+            cacheControl: '31536000',
+            upsert: false
+          }),
+          15000
+        );
+        if (error) throw error;
+        const { data } = supabaseClient.storage.from(PRODUCT_IMAGES_BUCKET).getPublicUrl(filePath);
+        if (data && data.publicUrl) return { ok: true, url: data.publicUrl, sizeKB };
+        return { ok: false, error: 'تعذر الحصول على رابط الصورة السحابية' };
+      } catch (err) {
+        SecurityModule.logEvent('storage-migrate', err.message || 'Migration upload failed', 'warn');
+        return { ok: false, error: err.message || 'فشل رفع الصورة للسحابة' };
+      }
+    }
+
+    function getBase64ImageStats(products) {
+      const list = Array.isArray(products) ? products : [];
+      let activeCount = 0, archivedCount = 0, totalChars = 0;
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        if (!p || !isDataImageUrl(p.imageUrl)) continue;
+        if (p.deletedAt) archivedCount++;
+        else activeCount++;
+        totalChars += p.imageUrl.length;
+      }
+      return {
+        activeCount,
+        archivedCount,
+        totalCount: activeCount + archivedCount,
+        totalKB: Math.round(totalChars / 1024)
+      };
+    }
+
     async function uploadProductImage(file) {
       const { blob, mimeType, ext, sizeKB } = await compressImageToBlob(file, 1080, 0.82);
+      let fallbackReason = !navigator.onLine ? 'offline' : (!isAdminAuthenticated() ? 'auth' : 'upload_failed');
       if (navigator.onLine && supabaseClient && isAdminAuthenticated()) {
         try {
           const filePath = `prod_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -747,12 +1039,48 @@
             return { url: data.publicUrl, storage: 'cloud', sizeKB };
           }
         } catch (err) {
-          SecurityModule.logEvent('storage', err.message || 'Storage upload failed', 'warn');
+          fallbackReason = err.message || 'upload_failed';
+          SecurityModule.logEvent('storage', fallbackReason, 'warn');
         }
       }
       const fallbackDataUrl = await compressImage(file, 850, 0.78);
       const fallbackKB = Math.max(1, Math.round((fallbackDataUrl.length * 0.75) / 1024));
-      return { url: fallbackDataUrl, storage: 'local', sizeKB: fallbackKB };
+      return { url: fallbackDataUrl, storage: 'local', sizeKB: fallbackKB, reason: fallbackReason };
+    }
+
+    function extractStoragePathFromPublicUrl(url) {
+      if (typeof url !== 'string' || !url.startsWith('https://')) return null;
+      try {
+        const parsed = new URL(url);
+        const expectedHost = new URL(SUPABASE_URL).hostname;
+        if (parsed.hostname !== expectedHost) return null;
+        const prefix = `/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/`;
+        if (!parsed.pathname.startsWith(prefix)) return null;
+        const rawPath = decodeURIComponent(parsed.pathname.slice(prefix.length)).trim();
+        if (!rawPath || rawPath.includes('..') || rawPath.startsWith('/')) return null;
+        return rawPath;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function deleteProductImageByUrl(url) {
+      const filePath = extractStoragePathFromPublicUrl(url);
+      if (!filePath || !navigator.onLine || !supabaseClient || !isAdminAuthenticated()) return false;
+      try {
+        const { error } = await withTimeout(
+          supabaseClient.storage.from(PRODUCT_IMAGES_BUCKET).remove([filePath]),
+          10000
+        );
+        if (error) {
+          SecurityModule.logEvent('storage-clean', error.message || 'Image remove failed', 'warn');
+          return false;
+        }
+        return true;
+      } catch (err) {
+        SecurityModule.logEvent('storage-clean', err.message || 'Image remove failed', 'warn');
+        return false;
+      }
     }
 
     async function getStorageEstimate() {
@@ -792,7 +1120,10 @@
     return {
       LOCAL_PREF_KEYS, requestPersistence, refreshSession, isAdminAuthenticated, getAdminEmail,
       signInAdmin, signOutAdmin, getLocalPref, setLocalPref, clearLocalIDB,
-      getCollection, saveCollection, insertPublicOrder, adminHardDeleteOrders, syncAll, mergeRecords, compressImage, uploadProductImage,
+      getCollection, getBootstrapCollections, saveCollection, insertPublicOrder, adminHardDeleteOrders,
+      syncAll, mergeRecords, areCollectionsEqual, compressImage, uploadProductImage,
+      isDataImageUrl, uploadDataUrlImage, getBase64ImageStats,
+      extractStoragePathFromPublicUrl, deleteProductImageByUrl,
       getStorageEstimate, buildBackupEnvelope, parseAndValidateBackup
     };
   })();
@@ -1338,7 +1669,7 @@
     let undoSlot = null;
     let memoFilterCache = { ref: null, catId: null, q: null, sort: null, result: [] };
 
-    const cloneSlice = (val) => JSON.parse(JSON.stringify(val));
+    const cloneSlice = (val) => (typeof structuredClone === 'function' ? structuredClone(val) : JSON.parse(JSON.stringify(val)));
     function subscribe(topic, fn) {
       if (!listeners.has(topic)) listeners.set(topic, new Set());
       listeners.get(topic).add(fn);
@@ -1387,9 +1718,9 @@
           undoSlot = null;
           emit('domain:changed', { slice: sliceKey });
           emit('toast:show', { message: 'تعذر حفظ التعديل محلياً — تم التراجع تلقائياً', isError: true });
-          return { ok: false };
+          return { ok: false, cloudOk: false };
         }
-        return { ok: true };
+        return { ok: true, cloudOk: Boolean(res.cloudOk) };
       } finally { inFlightLocks.delete(lockKey); }
     }
 
@@ -1398,16 +1729,12 @@
         await RepositoryModule.refreshSession();
         const defaults = SchemaModule.createDefaults();
         const isSeeded = RepositoryModule.getLocalPref(RepositoryModule.LOCAL_PREF_KEYS.SEEDED, false);
-        const [sSettings, sBanners, sCategories, sProducts, sOrders] = await Promise.all([
-          RepositoryModule.getCollection('liwaa_settings'), RepositoryModule.getCollection('liwaa_banners'),
-          RepositoryModule.getCollection('liwaa_categories'), RepositoryModule.getCollection('liwaa_products'),
-          RepositoryModule.isAdminAuthenticated() ? RepositoryModule.getCollection('liwaa_orders') : Promise.resolve([])
-        ]);
-        storeState.domain.settings = sSettings || defaults.settings;
-        storeState.domain.banners = sBanners || (isSeeded ? [] : defaults.banners);
-        storeState.domain.categories = (sCategories && sCategories.length > 0) ? sCategories : (isSeeded ? [] : defaults.categories);
-        storeState.domain.products = sProducts || (isSeeded ? [] : defaults.products);
-        storeState.domain.orders = sOrders || [];
+        const loaded = await RepositoryModule.getBootstrapCollections(RepositoryModule.isAdminAuthenticated());
+        storeState.domain.settings = loaded.settings || defaults.settings;
+        storeState.domain.banners = loaded.banners || (isSeeded ? [] : defaults.banners);
+        storeState.domain.categories = (loaded.categories && loaded.categories.length > 0) ? loaded.categories : (isSeeded ? [] : defaults.categories);
+        storeState.domain.products = loaded.products || (isSeeded ? [] : defaults.products);
+        storeState.domain.orders = loaded.orders || [];
         if (!isSeeded) {
           RepositoryModule.setLocalPref(RepositoryModule.LOCAL_PREF_KEYS.SEEDED, true);
         }
@@ -1418,15 +1745,41 @@
         emit('cart:changed');
         emit('ui:changed');
       },
-      async syncWithCloud() {
+      async syncWithCloud(opts = {}) {
         if (inFlightLocks.has('sync')) return false;
         inFlightLocks.add('sync');
         try {
           const res = await RepositoryModule.syncAll((status, label) => {
             storeState.ui.syncStatus = status; storeState.ui.syncLabel = label;
             emit('sync:changed', { status, label });
-          });
-          if (res.synced) await actions.bootstrap();
+          }, opts);
+          if (res.synced && res.snapshots) {
+            const SLICE_TO_KEY = {
+              settings: 'liwaa_settings',
+              banners: 'liwaa_banners',
+              categories: 'liwaa_categories',
+              products: 'liwaa_products',
+              orders: 'liwaa_orders'
+            };
+            const changed = [];
+            Object.keys(SLICE_TO_KEY).forEach((slice) => {
+              if (!Object.prototype.hasOwnProperty.call(res.snapshots, slice)) return;
+              const nextVal = res.snapshots[slice];
+              if (nextVal === null || nextVal === undefined) return;
+              const currVal = storeState.domain[slice];
+              const isDifferent = !RepositoryModule.areCollectionsEqual(SLICE_TO_KEY[slice], currVal, nextVal);
+              if (isDifferent) {
+                storeState.domain[slice] = nextVal;
+                changed.push(slice);
+              }
+            });
+            if (changed.length === 1) {
+              emit('domain:changed', { slice: changed[0] });
+            } else if (changed.length > 1) {
+              emit('domain:changed', { slice: 'all', slices: changed });
+            }
+            if (changed.includes('products')) emit('cart:changed');
+          }
           return res.synced;
         } finally { inFlightLocks.delete('sync'); }
       },
@@ -1507,12 +1860,21 @@
       async saveProduct(input, editingProductId = null) {
         const check = DomainLogic.validateProductInput(input);
         if (!check.ok) return { ok: false, field: check.field, error: check.error };
+        const prevProd = editingProductId ? storeState.domain.products.find(p => p && p.id === editingProductId) : null;
+        const prevImageUrl = prevProd ? prevProd.imageUrl : null;
         const ts = SchemaModule.nowISO();
-        return runOptimistic('saveProduct', 'products', 'liwaa_products',
+        const res = await runOptimistic('saveProduct', 'products', 'liwaa_products',
           (list) => editingProductId
             ? list.map(p => p.id === editingProductId ? { ...p, ...check.data, updatedAt: ts } : p)
             : [{ id: SchemaModule.generateId('prod'), ...check.data, createdAt: ts, updatedAt: ts, deletedAt: null }, ...list],
           editingProductId ? 'تم تعديل الجهاز بنجاح' : 'تمت إضافة الجهاز بنجاح');
+        if (res.ok && res.cloudOk && editingProductId && prevImageUrl && prevImageUrl !== check.data.imageUrl) {
+          const stillUsed = storeState.domain.products.some(p => p && p.imageUrl === prevImageUrl);
+          if (!stillUsed) {
+            RepositoryModule.deleteProductImageByUrl(prevImageUrl);
+          }
+        }
+        return res;
       },
       async archiveProduct(productId) {
         const ts = SchemaModule.nowISO();
@@ -1677,6 +2039,79 @@
       clearAdminOrdersFromMemory() {
         storeState.domain.orders = [];
         emit('domain:changed', { slice: 'orders' });
+      },
+      async migrateLegacyBase64Images(onProgress) {
+        if (inFlightLocks.has('migrateImages')) return { ok: false, reason: 'locked', error: 'عملية الترحيل قيد التنفيذ حالياً' };
+        if (!navigator.onLine) return { ok: false, error: 'يتطلب الترحيل اتصالاً بالإنترنت.' };
+        if (!RepositoryModule.isAdminAuthenticated()) return { ok: false, error: 'يرجى تسجيل الدخول بحساب الإدارة أولاً.' };
+        inFlightLocks.add('migrateImages');
+        try {
+          const nextProducts = cloneSlice(storeState.domain.products);
+          const activeTargets = [];
+          let cleanedArchived = 0;
+          let savedChars = 0;
+          const cleanupTs = SchemaModule.nowISO();
+
+          for (let i = 0; i < nextProducts.length; i++) {
+            const p = nextProducts[i];
+            if (!p || !RepositoryModule.isDataImageUrl(p.imageUrl)) continue;
+            if (p.deletedAt) {
+              savedChars += p.imageUrl.length;
+              p.imageUrl = null;
+              p.updatedAt = cleanupTs;
+              cleanedArchived++;
+            } else {
+              activeTargets.push(p);
+            }
+          }
+
+          const total = activeTargets.length;
+          if (total === 0 && cleanedArchived === 0) {
+            return { ok: true, migrated: 0, cleanedArchived: 0, failed: 0, savedToCloud: true, remaining: 0, savedKB: 0 };
+          }
+
+          let migrated = 0;
+          let failed = 0;
+          for (let idx = 0; idx < total; idx++) {
+            const prod = activeTargets[idx];
+            if (onProgress) {
+              onProgress({ done: idx, total, migrated, cleanedArchived, failed, currentName: prod.name || '' });
+            }
+            const up = await RepositoryModule.uploadDataUrlImage(prod.imageUrl);
+            if (up.ok && up.url) {
+              savedChars += Math.max(0, prod.imageUrl.length - up.url.length);
+              prod.imageUrl = up.url;
+              prod.updatedAt = SchemaModule.nowISO();
+              migrated++;
+            } else {
+              failed++;
+            }
+            if (onProgress) {
+              onProgress({ done: idx + 1, total, migrated, cleanedArchived, failed, currentName: prod.name || '' });
+            }
+          }
+
+          let savedToCloud = true;
+          if (migrated > 0 || cleanedArchived > 0) {
+            storeState.domain.products = nextProducts;
+            emit('domain:changed', { slice: 'products' });
+            const saveRes = await RepositoryModule.saveCollection('liwaa_products', nextProducts);
+            savedToCloud = Boolean(saveRes && saveRes.cloudOk);
+          }
+
+          const remaining = RepositoryModule.getBase64ImageStats(storeState.domain.products).totalCount;
+          return {
+            ok: failed === 0 && savedToCloud,
+            migrated,
+            cleanedArchived,
+            failed,
+            savedToCloud,
+            remaining,
+            savedKB: Math.round(savedChars / 1024)
+          };
+        } finally {
+          inFlightLocks.delete('migrateImages');
+        }
       }
     };
 

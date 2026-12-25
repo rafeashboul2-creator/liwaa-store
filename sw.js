@@ -1,7 +1,8 @@
 'use strict';
 
-const CACHE_NAME = 'liwaa-store-v2.1.0';
+const CACHE_NAME = 'liwaa-store-v2.2.0';
 const IMG_CACHE_NAME = 'liwaa-store-images-v1';
+const MAX_IMG_CACHE_ENTRIES = 180;
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,6 +12,15 @@ const APP_SHELL = [
   './icon-512.png',
   './icon-512-maskable.png'
 ];
+
+async function trimImageCache(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length <= MAX_IMG_CACHE_ENTRIES) return;
+    const excess = keys.slice(0, keys.length - MAX_IMG_CACHE_ENTRIES);
+    await Promise.all(excess.map((k) => cache.delete(k)));
+  } catch (_) {}
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -43,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin && url.pathname.includes('/admin')) return;
 
-  // Supabase Storage public product images: cache-first for instant repeat loads
+  // Supabase Storage public product images: cache-first for instant repeat loads (capped)
   if (url.hostname.endsWith('supabase.co')) {
     if (url.pathname.includes('/storage/v1/object/public/product-images/')) {
       event.respondWith(
@@ -51,7 +61,11 @@ self.addEventListener('fetch', (event) => {
           cache.match(req).then((cached) => {
             if (cached) return cached;
             return fetch(req).then((res) => {
-              if (res && res.ok) cache.put(req, res.clone());
+              if (res && res.ok) {
+                event.waitUntil(
+                  cache.put(req, res.clone()).then(() => trimImageCache(cache))
+                );
+              }
               return res;
             });
           })

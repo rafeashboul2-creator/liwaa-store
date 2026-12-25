@@ -1016,6 +1016,83 @@
       gap: 6px;
     }
     .admin-gate-install-btn.show { display: inline-flex; }
+    .mig-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      line-height: 1.55;
+      border: 1px solid var(--border-color);
+      background: var(--surface-soft);
+      color: var(--text-main);
+    }
+    .mig-pill.is-warn {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    body.dark-mode .mig-pill.is-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+    .mig-pill.is-ok {
+      background: var(--success-bg);
+      border-color: rgba(5, 150, 105, 0.35);
+      color: var(--success-text);
+    }
+    body.dark-mode .mig-pill.is-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .mig-progress-wrap {
+      display: none;
+      margin-bottom: 10px;
+    }
+    .mig-progress-wrap.is-active { display: block; }
+    .mig-progress-text {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .mig-progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+    .mig-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1b2865, #059669);
+      transition: width 0.2s ease;
+    }
+    .local-img-warn-note {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.5;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+    }
+    body.dark-mode .local-img-warn-note {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+    .local-img-warn-note.show { display: block; }
+    .admin-load-more-wrap {
+      margin-top: 10px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -1251,6 +1328,9 @@
                   <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
               </div>
+              <div id="adminImgLocalWarn" class="local-img-warn-note" role="alert">
+                تنبيه: هذه الصورة محفوظة مؤقتاً داخل بيانات الجهاز (وليس على السحابة). يُنصح بإعادة اختيارها والنت شغال، أو ترحيلها لاحقاً من تبويب «المحل».
+              </div>
             </div>
             <div style="display:flex; gap:8px; margin-top:10px;">
               <button type="button" id="btnSaveProduct" class="btn-success" style="flex:1;" onclick="App.admin.saveProduct()">حفظ الجهاز</button>
@@ -1404,6 +1484,21 @@
             <div id="adminBannerList"></div>
           </details>
 
+          <div class="admin-card-section" id="imageMigrationCard">
+            <h4>صيانة صور السحابة (تسريع المتجر)</h4>
+            <div id="imgMigrationStatsBox" class="mig-pill">جاري فحص حالة صور الأجهزة...</div>
+            <div id="imgMigrationProgressWrap" class="mig-progress-wrap">
+              <div id="imgMigrationProgressText" class="mig-progress-text">جاري الترحيل...</div>
+              <div class="mig-progress-bar">
+                <div id="imgMigrationProgressFill" class="mig-progress-fill"></div>
+              </div>
+            </div>
+            <button type="button" id="btnMigrateBase64Images" class="btn-primary btn-full" onclick="App.admin.runImageMigration()">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span id="btnMigrateBase64Text">ترحيل الصور القديمة للسحابة الآن</span>
+            </button>
+          </div>
+
           <div class="admin-card-section">
             <h4>النسخ الاحتياطي والاسترجاع الذكي</h4>
             <div id="storageStatsBox" class="storage-pill">جاري فحص حالة التخزين...</div>
@@ -1542,7 +1637,8 @@
     })();
 
     const AdminUI = (() => {
-      let editingProductId = null, editingCategoryId = null, currentEditingImage = null, orderViewMode = 'active', admProdSearchQ = '', admProdCatFilterId = '', admProdSearchTimer = null, prodCatManuallyChosen = false, admOrderSearchQ = '', admOrderSearchTimer = null, movingCatId = null, longPressTimer = null, suppressNextCatClick = false;
+      const ADMIN_PROD_PAGE_SIZE = 35;
+      let editingProductId = null, editingCategoryId = null, currentEditingImage = null, orderViewMode = 'active', admProdSearchQ = '', admProdCatFilterId = '', admProdSearchTimer = null, admProdVisibleCount = ADMIN_PROD_PAGE_SIZE, prodCatManuallyChosen = false, admOrderSearchQ = '', admOrderSearchTimer = null, movingCatId = null, longPressTimer = null, suppressNextCatClick = false;
 
       function isAdminOpen() { const v = document.getElementById('adminShellView'); return Boolean(v && v.style.display === 'flex'); }
       function showLoginGate() {
@@ -1566,6 +1662,7 @@
           const btn = e.target.closest('button[data-action]'); if (!btn) return;
           if (btn.dataset.action === 'edit-prod') startEditProduct(btn.dataset.id);
           else if (btn.dataset.action === 'del-prod') archiveProduct(btn.dataset.id);
+          else if (btn.dataset.action === 'load-more-prods') { admProdVisibleCount += ADMIN_PROD_PAGE_SIZE; renderProdList(); }
         });
         const catBox = document.getElementById('adminCatList');
         const cancelLongPress = () => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } };
@@ -1628,7 +1725,7 @@
         if (RepositoryModule.isAdminAuthenticated()) {
           await loadValues();
           showWorkspace();
-          Store.actions.syncWithCloud().then(() => { if (isAdminOpen()) loadValues(); });
+          Store.actions.syncWithCloud().then(() => { if (isAdminOpen()) syncMetaAndSettings(); });
           return;
         }
         showLoginGate();
@@ -1645,7 +1742,7 @@
           const res = await RepositoryModule.signInAdmin(email, pass);
           if (!res.ok) return setInlineError('adminLoginError', res.error);
           UIService.showToast({ message: 'تم تسجيل الدخول بنجاح — جاري تحميل الطلبات' });
-          await Store.actions.syncWithCloud();
+          await Store.actions.syncWithCloud({ force: true });
           await loadValues();
           showWorkspace();
         } finally {
@@ -1662,7 +1759,7 @@
         UIService.showToast({ message: 'تم تسجيل الخروج بنجاح' });
       }
 
-      async function loadValues() {
+      function syncSettingsInputsOnly() {
         const settings = Store.selectors.getSettings();
         document.getElementById('admPromoText').value = settings.promoText;
         document.getElementById('admStoreName').value = settings.storeName;
@@ -1671,7 +1768,104 @@
         document.getElementById('admPhoneNumber').value = settings.phoneNumber;
         const email = RepositoryModule.getAdminEmail();
         document.getElementById('adminSessionPill').textContent = email ? `مسجل الدخول بحساب: ${email}` : 'الجلسة غير مفعلة';
+      }
+
+      function renderImageMigrationCard() {
+        const box = document.getElementById('imgMigrationStatsBox');
+        const btn = document.getElementById('btnMigrateBase64Images');
+        const btnTxt = document.getElementById('btnMigrateBase64Text');
+        if (!box || !btn) return;
+        const rawProducts = Store.selectors.getRawDomain().products || [];
+        const stats = RepositoryModule.getBase64ImageStats(rawProducts);
+        if (stats.totalCount === 0) {
+          box.className = 'mig-pill is-ok';
+          box.textContent = 'ممتاز! جميع صور الأجهزة (100%) مرفوعة على التخزين السحابي السريع بدون صور مضمّنة ثقيلة.';
+          btn.disabled = true;
+          btn.style.display = 'none';
+          return;
+        }
+        box.className = 'mig-pill is-warn';
+        const parts = [];
+        if (stats.activeCount > 0) parts.push(`${stats.activeCount} نشطة`);
+        if (stats.archivedCount > 0) parts.push(`${stats.archivedCount} مؤرشفة`);
+        box.textContent = `يوجد ${stats.totalCount} صورة مخزّنة داخل البيانات (${parts.join(' + ')}) بحجم تقريبي ${stats.totalKB.toLocaleString('en-US')} KB — ترحيلها للسحابة يخفف حجم بيانات المتجر ويسرّع التحميل والحفظ بشكل كبير.`;
+        btn.style.display = 'inline-flex';
+        btn.disabled = false;
+        if (btnTxt) btnTxt.textContent = `ترحيل الصور القديمة للسحابة الآن (${stats.totalCount})`;
+      }
+
+      async function runImageMigration() {
+        const rawProducts = Store.selectors.getRawDomain().products || [];
+        const stats = RepositoryModule.getBase64ImageStats(rawProducts);
+        if (stats.totalCount === 0) {
+          renderImageMigrationCard();
+          return UIService.showToast({ message: 'لا توجد صور قديمة بحاجة للترحيل' });
+        }
+        if (!navigator.onLine) {
+          return UIService.showToast({ message: 'يتطلب ترحيل الصور اتصالاً بالإنترنت', isError: true });
+        }
+        const ok = await App.confirmDialog(
+          'ترحيل الصور للسحابة',
+          `سيتم رفع ${stats.activeCount} صورة نشطة إلى تخزين Supabase السحابي وتنظيف ${stats.archivedCount} صورة من السجلات المؤرشفة (توفير ~${stats.totalKB.toLocaleString('en-US')} KB). لن تُفقد أي صورة. هل تريد البدء الآن؟`
+        );
+        if (!ok) return;
+
+        const btn = document.getElementById('btnMigrateBase64Images');
+        const btnTxt = document.getElementById('btnMigrateBase64Text');
+        const progWrap = document.getElementById('imgMigrationProgressWrap');
+        const progText = document.getElementById('imgMigrationProgressText');
+        const progFill = document.getElementById('imgMigrationProgressFill');
+
+        if (btn) btn.disabled = true;
+        if (btnTxt) btnTxt.textContent = 'جاري الترحيل للسحابة...';
+        if (progWrap) progWrap.classList.add('is-active');
+        if (progFill) progFill.style.width = '5%';
+        if (progText) progText.textContent = 'جاري تجهيز الصور للترحيل...';
+
+        try {
+          const res = await Store.actions.migrateLegacyBase64Images(({ done, total, migrated, failed, currentName }) => {
+            const pct = total > 0 ? Math.max(5, Math.round((done / total) * 100)) : 100;
+            if (progFill) progFill.style.width = `${pct}%`;
+            if (progText) {
+              const shortName = currentName ? ` — ${currentName.slice(0, 32)}` : '';
+              progText.textContent = `جاري الرفع: ${done} من ${total} (نجح ${migrated}${failed ? ` • تعذر ${failed}` : ''})${shortName}`;
+            }
+          });
+
+          renderImageMigrationCard();
+          document.getElementById('storageStatsBox').textContent = await RepositoryModule.getStorageEstimate();
+          renderDiagnostics();
+
+          if (res.error) {
+            UIService.showToast({ message: res.error, isError: true });
+          } else if (res.ok) {
+            UIService.showToast({ message: `تم ترحيل ${res.migrated} صورة وتنظيف ${res.cleanedArchived} مؤرشفة بنجاح (توفير ~${res.savedKB} KB)!` });
+          } else if (res.migrated > 0 || res.cleanedArchived > 0) {
+            UIService.showToast({
+              message: `تم ترحيل ${res.migrated} صورة وبقي ${res.remaining} بسبب ضعف الاتصال — اضغط مرة أخرى لإكمال الباقي.`,
+              isError: true
+            });
+          } else {
+            UIService.showToast({ message: 'تعذر رفع الصور للسحابة — تأكد من الاتصال وحاول مجدداً', isError: true });
+          }
+        } finally {
+          if (progWrap) progWrap.classList.remove('is-active');
+          if (progFill) progFill.style.width = '0%';
+          renderImageMigrationCard();
+        }
+      }
+
+      async function syncMetaAndSettings() {
+        syncSettingsInputsOnly();
+        renderImageMigrationCard();
+        document.getElementById('storageStatsBox').textContent = await RepositoryModule.getStorageEstimate();
+        renderDiagnostics();
+      }
+
+      async function loadValues() {
+        syncSettingsInputsOnly();
         renderAllAdminLists();
+        renderImageMigrationCard();
         document.getElementById('storageStatsBox').textContent = await RepositoryModule.getStorageEstimate();
         renderDiagnostics();
       }
@@ -1749,7 +1943,16 @@
         else { setCatFormOpen(true); document.getElementById('admNewCatName')?.focus(); }
       }
 
-      function renderAllAdminLists() { updateAdminKpis(); renderOrdersList(); populateBannerCatSelect(); renderBannerList(); renderCatList(); renderProdList(); populateCatSelectForProducts(); }
+      function renderAllAdminLists() { updateAdminKpis(); renderOrdersList(); populateBannerCatSelect(); renderBannerList(); renderCatList(); renderProdList(); populateCatSelectForProducts(); renderImageMigrationCard(); }
+      function renderAdminSlice(slice) {
+        if (!slice || slice === 'all') return renderAllAdminLists();
+        if (slice === 'products') { updateAdminKpis(); renderProdList(); populateCatSelectForProducts(); renderImageMigrationCard(); return; }
+        if (slice === 'orders') { updateAdminKpis(); renderOrdersList(); return; }
+        if (slice === 'categories') { renderCatList(); populateCatSelectForProducts(); populateBannerCatSelect(); return; }
+        if (slice === 'banners') { renderBannerList(); return; }
+        if (slice === 'settings') { syncSettingsInputsOnly(); return; }
+        renderAllAdminLists();
+      }
       function switchTab(tabId, evt) {
         document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
         document.querySelectorAll('.admin-tab-content').forEach(c => c.style.display = 'none');
@@ -1760,7 +1963,7 @@
         const scrollBody = document.getElementById('adminScrollBody');
         if (scrollBody) scrollBody.scrollTop = 0;
         if (tabId === 'tabOrders') { updateAdminKpis(); renderOrdersList(); }
-        if (tabId === 'tabGeneral') { RepositoryModule.getStorageEstimate().then(t => { document.getElementById('storageStatsBox').textContent = t; }); renderDiagnostics(); }
+        if (tabId === 'tabGeneral') { renderImageMigrationCard(); RepositoryModule.getStorageEstimate().then(t => { document.getElementById('storageStatsBox').textContent = t; }); renderDiagnostics(); }
       }
 
       function exportBackup() {
@@ -2007,9 +2210,15 @@
         const filtSel = document.getElementById('admProdCatFilter');
         if (filtSel) {
           const prevF = admProdCatFilterId;
+          const activeProds = Store.selectors.getActiveProducts();
+          const countMap = new Map();
+          for (let i = 0; i < activeProds.length; i++) {
+            const cid = activeProds[i].categoryId;
+            if (cid) countMap.set(cid, (countMap.get(cid) || 0) + 1);
+          }
           filtSel.innerHTML = '<option value="">كل الأقسام</option>';
           cats.forEach(c => {
-            const count = Store.selectors.getProductCountByCategory(c.id);
+            const count = countMap.get(c.id) || 0;
             const opt = document.createElement('option');
             opt.value = c.id;
             opt.textContent = count > 0 ? `${c.name} (${count})` : c.name;
@@ -2026,18 +2235,21 @@
         if (clearBtn) clearBtn.style.display = val.trim() ? 'inline-flex' : 'none';
         admProdSearchTimer = setTimeout(() => {
           admProdSearchQ = String(val || '').trim();
+          admProdVisibleCount = ADMIN_PROD_PAGE_SIZE;
           renderProdList();
         }, 150);
       }
 
       function handleAdminProdCatFilter(catId) {
         admProdCatFilterId = catId || '';
+        admProdVisibleCount = ADMIN_PROD_PAGE_SIZE;
         renderProdList();
       }
 
       function clearAdminProdFilter() {
         admProdSearchQ = '';
         admProdCatFilterId = '';
+        admProdVisibleCount = ADMIN_PROD_PAGE_SIZE;
         const inp = document.getElementById('admProdSearch'); if (inp) inp.value = '';
         const clr = document.getElementById('admProdSearchClear'); if (clr) clr.style.display = 'none';
         const sel = document.getElementById('admProdCatFilter'); if (sel) sel.value = '';
@@ -2054,9 +2266,12 @@
           currentEditingImage = res.url;
           renderImagePreview();
           if (res.storage === 'cloud') {
-            UIService.showToast({ message: `تم رفع الصورة بدقة عالية (${res.sizeKB} KB)` });
+            UIService.showToast({ message: `تم رفع الصورة على السحابة بنجاح (${res.sizeKB} KB)` });
           } else {
-            UIService.showToast({ message: `تم حفظ الصورة محلياً (${res.sizeKB} KB)` });
+            UIService.showToast({
+              message: `تنبيه: تعذر الرفع للسحابة — حُفظت الصورة محلياً مؤقتاً (${res.sizeKB} KB). أعد اختيارها والنت شغال أو رحّلها من «المحل».`,
+              isError: true
+            });
           }
         } catch (err) {
           UIService.showToast({ message: err.message || 'تعذر تجهيز الصورة', isError: true });
@@ -2066,7 +2281,16 @@
       }
       function renderImagePreview() {
         const box = document.getElementById('adminImgPreviewBox'); const imgElem = document.getElementById('adminImgPreviewElem');
-        if (currentEditingImage) { imgElem.src = currentEditingImage; box.style.display = 'block'; } else { imgElem.src = ''; box.style.display = 'none'; }
+        const warnEl = document.getElementById('adminImgLocalWarn');
+        if (currentEditingImage) {
+          imgElem.src = currentEditingImage;
+          box.style.display = 'block';
+          if (warnEl) warnEl.classList.toggle('show', RepositoryModule.isDataImageUrl(currentEditingImage));
+        } else {
+          imgElem.src = '';
+          box.style.display = 'none';
+          if (warnEl) warnEl.classList.remove('show');
+        }
       }
       function deleteSingleImagePreview() { currentEditingImage = null; document.getElementById('admProdImgFile').value = ''; renderImagePreview(); }
       function setOfferLabelPreset(text) { const el = document.getElementById('admProdOfferLabel'); if (el) el.value = text || ''; }
@@ -2271,7 +2495,8 @@
           return;
         }
         const frag = document.createDocumentFragment();
-        list.forEach(p => {
+        const visibleList = list.slice(0, admProdVisibleCount);
+        visibleList.forEach(p => {
           const safeId = SchemaModule.escapeHTML(p.id), priceStr = SchemaModule.filsToJodString(p.priceFils);
           const pct = DomainLogic.calculateDiscountPercent(p.priceFils, p.oldPriceFils);
           const priceLabel = pct > 0 ? `<span style="color:var(--accent-red); font-weight:800;">${priceStr} د.أ</span> (قبل: <del>${SchemaModule.filsToJodString(p.oldPriceFils)}</del> | -${pct}%)` : `${priceStr} د.أ`;
@@ -2280,6 +2505,13 @@
           row.innerHTML = `<div><div>${SchemaModule.escapeHTML(p.name)} <small style="color:var(--text-muted);">(${p.stockStatus === 'out' ? 'نفدت' : 'متوفر'})</small></div><div class="num" style="font-size:0.75rem; color:var(--text-muted);">${priceLabel}${offerTag}</div></div><div class="crud-actions"><button type="button" class="crud-icon-btn edit" data-action="edit-prod" data-id="${safeId}" title="تعديل">${SchemaModule.UI_ICONS.edit}</button><button type="button" class="crud-icon-btn del" data-action="del-prod" data-id="${safeId}" title="حذف">${SchemaModule.UI_ICONS.trash}</button></div>`;
           frag.appendChild(row);
         });
+        if (list.length > admProdVisibleCount) {
+          const rem = list.length - admProdVisibleCount;
+          const wrap = document.createElement('div');
+          wrap.className = 'admin-load-more-wrap';
+          wrap.innerHTML = `<button type="button" class="btn-neutral btn-full" data-action="load-more-prods">عرض المزيد (${rem} جهاز متبقي)</button>`;
+          frag.appendChild(wrap);
+        }
         box.appendChild(frag);
       }
       async function archiveProduct(productId) { if (await App.confirmDialog('أرشفة الجهاز', 'هل أنت متأكد من أرشفة هذا الجهاز؟')) await Store.actions.archiveProduct(productId); }
@@ -2369,8 +2601,8 @@
       }
 
       return {
-        isAdminOpen, showLoginGate, showWorkspace, bindDelegatedAdminEvents, attemptLogin, submitAuthLogin, logoutAdmin, loadValues, renderAllAdminLists,
-        switchTab, toggleProdForm, toggleCatForm, exportBackup, importBackup, copyDiagnostics, clearDiagnostics,
+        isAdminOpen, showLoginGate, showWorkspace, bindDelegatedAdminEvents, attemptLogin, submitAuthLogin, logoutAdmin, loadValues, syncMetaAndSettings, renderAllAdminLists, renderAdminSlice,
+        switchTab, toggleProdForm, toggleCatForm, exportBackup, importBackup, copyDiagnostics, clearDiagnostics, runImageMigration,
         populateIconDropdown, autoDetectCatIcon, updateIconPreview,
         saveCategory, resetCategoryForm, moveSelectedCat, cancelCatReorder, handleSingleImageUpload, deleteSingleImagePreview,
         saveProduct, resetProductForm, setOfferLabelPreset, handleAdminProdSearch, handleAdminProdCatFilter, clearAdminProdFilter, autoDetectProductCategory, markProdCatManual,
@@ -2444,7 +2676,7 @@
           return;
         }
         try {
-          Store.subscribe('domain:changed', () => { if (AdminUI.isAdminOpen()) AdminUI.renderAllAdminLists(); });
+          Store.subscribe('domain:changed', (payload) => { if (AdminUI.isAdminOpen()) AdminUI.renderAdminSlice(payload && payload.slice); });
           Store.subscribe('ui:changed', applyTheme);
           Store.subscribe('sync:changed', (payload) => UIService.updateOfflineBar(payload && payload.status));
           Store.subscribe('toast:show', (payload) => UIService.showToast(payload));
@@ -2463,7 +2695,7 @@
           window.addEventListener('online', () => {
             UIService.updateOfflineBar('idle');
             UIService.showToast({ message: 'تم استعادة الاتصال.. جاري المزامنة' });
-            Store.actions.syncWithCloud().then(() => { if (AdminUI.isAdminOpen()) AdminUI.loadValues(); });
+            Store.actions.syncWithCloud({ force: true }).then(() => { if (AdminUI.isAdminOpen()) AdminUI.syncMetaAndSettings(); });
           });
           window.addEventListener('offline', () => {
             Store.actions.setSyncOffline();
@@ -2479,8 +2711,8 @@
       async function resetLocalCacheOnly() { await RepositoryModule.clearLocalIDB(); SecurityModule.markBootSuccess(); location.reload(); }
       async function triggerManualSync() {
         if (!navigator.onLine) { UIService.showToast({ message: 'لا يوجد اتصال بالإنترنت للمزامنة', isError: true }); return; }
-        if (await Store.actions.syncWithCloud()) {
-          if (AdminUI.isAdminOpen()) await AdminUI.loadValues();
+        if (await Store.actions.syncWithCloud({ force: true })) {
+          if (AdminUI.isAdminOpen()) await AdminUI.syncMetaAndSettings();
           UIService.showToast({ message: 'اكتملت المزامنة بنجاح' });
         }
       }
