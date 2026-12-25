@@ -1048,6 +1048,41 @@
       return { url: fallbackDataUrl, storage: 'local', sizeKB: fallbackKB, reason: fallbackReason };
     }
 
+    function extractStoragePathFromPublicUrl(url) {
+      if (typeof url !== 'string' || !url.startsWith('https://')) return null;
+      try {
+        const parsed = new URL(url);
+        const expectedHost = new URL(SUPABASE_URL).hostname;
+        if (parsed.hostname !== expectedHost) return null;
+        const prefix = `/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/`;
+        if (!parsed.pathname.startsWith(prefix)) return null;
+        const rawPath = decodeURIComponent(parsed.pathname.slice(prefix.length)).trim();
+        if (!rawPath || rawPath.includes('..') || rawPath.startsWith('/')) return null;
+        return rawPath;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function deleteProductImageByUrl(url) {
+      const filePath = extractStoragePathFromPublicUrl(url);
+      if (!filePath || !navigator.onLine || !supabaseClient || !isAdminAuthenticated()) return false;
+      try {
+        const { error } = await withTimeout(
+          supabaseClient.storage.from(PRODUCT_IMAGES_BUCKET).remove([filePath]),
+          10000
+        );
+        if (error) {
+          SecurityModule.logEvent('storage-clean', error.message || 'Image remove failed', 'warn');
+          return false;
+        }
+        return true;
+      } catch (err) {
+        SecurityModule.logEvent('storage-clean', err.message || 'Image remove failed', 'warn');
+        return false;
+      }
+    }
+
     async function getStorageEstimate() {
       try {
         if (navigator.storage && navigator.storage.estimate) {
@@ -1088,6 +1123,7 @@
       getCollection, getBootstrapCollections, saveCollection, insertPublicOrder, adminHardDeleteOrders,
       syncAll, mergeRecords, areCollectionsEqual, compressImage, uploadProductImage,
       isDataImageUrl, uploadDataUrlImage, getBase64ImageStats,
+      extractStoragePathFromPublicUrl, deleteProductImageByUrl,
       getStorageEstimate, buildBackupEnvelope, parseAndValidateBackup
     };
   })();
@@ -1682,9 +1718,9 @@
           undoSlot = null;
           emit('domain:changed', { slice: sliceKey });
           emit('toast:show', { message: 'تعذر حفظ التعديل محلياً — تم التراجع تلقائياً', isError: true });
-          return { ok: false };
+          return { ok: false, cloudOk: false };
         }
-        return { ok: true };
+        return { ok: true, cloudOk: Boolean(res.cloudOk) };
       } finally { inFlightLocks.delete(lockKey); }
     }
 
@@ -1824,12 +1860,21 @@
       async saveProduct(input, editingProductId = null) {
         const check = DomainLogic.validateProductInput(input);
         if (!check.ok) return { ok: false, field: check.field, error: check.error };
+        const prevProd = editingProductId ? storeState.domain.products.find(p => p && p.id === editingProductId) : null;
+        const prevImageUrl = prevProd ? prevProd.imageUrl : null;
         const ts = SchemaModule.nowISO();
-        return runOptimistic('saveProduct', 'products', 'liwaa_products',
+        const res = await runOptimistic('saveProduct', 'products', 'liwaa_products',
           (list) => editingProductId
             ? list.map(p => p.id === editingProductId ? { ...p, ...check.data, updatedAt: ts } : p)
             : [{ id: SchemaModule.generateId('prod'), ...check.data, createdAt: ts, updatedAt: ts, deletedAt: null }, ...list],
           editingProductId ? 'تم تعديل الجهاز بنجاح' : 'تمت إضافة الجهاز بنجاح');
+        if (res.ok && res.cloudOk && editingProductId && prevImageUrl && prevImageUrl !== check.data.imageUrl) {
+          const stillUsed = storeState.domain.products.some(p => p && p.imageUrl === prevImageUrl);
+          if (!stillUsed) {
+            RepositoryModule.deleteProductImageByUrl(prevImageUrl);
+          }
+        }
+        return res;
       },
       async archiveProduct(productId) {
         const ts = SchemaModule.nowISO();
